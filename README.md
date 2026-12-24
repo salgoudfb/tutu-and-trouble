@@ -4,7 +4,7 @@ A plush monster ballerina, fourteen mischievous babies and a tablet that can sen
 
 A cooperative adventure for early learners. A phone or tablet joins the TV by scanning a QR code. Children can play without reading. A wrong guess should earn a funny reaction and another go.
 
-**Current milestone — The Whispering Woods.** Help a hedgehog catch five apples, cross the wooden bridge and find a yellow baby trying very hard to hide an enormous orange tuft behind some moss.
+**Current milestone — The Whispering Woods.** Help a hedgehog catch five apples, cross the wooden bridge, feed a hungry oak and find a yellow baby trying very hard to hide an enormous orange tuft behind some moss.
 
 Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The illustrated woods are the default. The longer adventure in the brief is still in development.
 
@@ -14,7 +14,13 @@ Start with the [progress board](PROGRESS.md), the [implementation brief](docs/fi
 
 Press a key on the TV or select **Enable sound** if the browser blocks audio. A gesture on the phone cannot unlock the TV speakers. Hold the right arrow to meet the hedgehog. The first apple lands in the basket on its own. Use the same arrows to slide the basket under each new apple. Take as long as you like. After an attempt, the water helps bring a missed apple within reach.
 
-Each catch fills one space and plays a German number. After the hedgehog says thanks, continue right. Tap the glowing paw beside the hollow to find the baby. The next glowing paw starts another round. Progress lasts for this play session and resets on TV reload.
+Each catch fills one space and plays a German number. After the hedgehog says thanks, continue right.
+
+![The hungry tree asking for M](docs/hungry-tree.jpg)
+
+The oak asks for three foods by their German initials. Listen for **M wie Maus**, **B wie Bär** and **N wie Nase**. Once the pink paw appears, tap an arrow to hear a food name, then press the paw to feed the oak. On a keyboard use left, right and space. A sneeze returns the food. The tree repeats the clue and highlights the answer. There is no penalty for waiting or trying again.
+
+Continue right after the last bite. Tap the glowing paw beside the hollow to find the baby. The next glowing paw starts another round. Progress lasts for this play session and resets on TV reload.
 
 ## Run it
 
@@ -70,6 +76,8 @@ Open the TV page at that same address or at `localhost`. Other addresses are ref
 Do not forward the port on the router. The game has no login beyond the pairing code.
 
 ## Where the adventure goes
+
+[Section 4 • Tablet activities and co-op ideas](docs/tablet.md) keeps the original controller ideas together.
 
 | Chapter | Play | Learning |
 | --- | --- | --- |

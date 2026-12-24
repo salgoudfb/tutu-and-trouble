@@ -28,6 +28,11 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 ## 02 • First adventure
 
 - [x] Catch five apples and count aloud in German. Automated checks cover an idle player, help after a wrong move and all five spoken cue triggers.
-- [ ] Choose an object by its initial sound and complete a footprint pattern.
+- [x] Feed the hungry oak by matching German initials. Tested selection, hints, sneeze, recovery and all three bites.
+- [ ] Complete a footprint pattern.
 - [ ] Bring the baby home and persist the rescue locally.
 - [ ] Playtest without adult instructions and note where the player pauses.
+
+## 03 • Tablet play
+
+[Section 4 activity backlog](docs/tablet.md) tracks the original solo and two-player ideas, including drawing, light, tilt, sound, gestures and cooperative play.

@@ -119,7 +119,7 @@ try {
   await pad.down(1, '#right');
   await tv.waitForTimeout(900);
   assert.ok((await world()).x > before + 80);
-  await tv.screenshot({ path: 'shots/2-walk.png' });
+  const walkingShot = tv.screenshot({ path: 'shots/2-walk.png' });
   await pad.move(1, '#left');
   await tv.waitForTimeout(500);
   assert.equal((await world()).facing, -1);
@@ -129,6 +129,7 @@ try {
   await pad.down(3, '#paw');
   await until(() => window.tutu.hop > 0 && window.tutu.speed > 0);
   await pad.cancel();
+  await walkingShot;
   await tv.waitForTimeout(400);
   assert.equal((await world()).speed, 0);
   step('hold, slide, reverse, two fingers with the paw, and cancelled touches');
@@ -178,6 +179,33 @@ try {
   for (let round = 0; round < 2; round++) {
     if(round)await collect(pad2);
     await pad2.down(1, '#right');
+    await until(() => window.tutu.tree.active);
+    await pad2.up(1);
+    const tap = async (id) => {
+      await pad2.down(2,id);
+      await tv.waitForTimeout(140);
+      await pad2.up(2);
+      await tv.waitForTimeout(140);
+    };
+    for(let bite=0;bite<3;bite++){
+      await until(n=>window.tutu.tree.ready && window.tutu.tree.round===n,bite);
+      await pad2.page.waitForSelector('#paw.lit');
+      if(!round && bite===0){
+        await tv.screenshot({path:'shots/tree.png',style:'#stats,#sound{display:none!important}'});
+        await tap('#left');
+        await until(()=>window.tutu.tree.choice===0);
+        await tap('#paw');
+        await until(()=>window.tutu.tree.hint && window.tutu.tree.ready);
+        await tap('#right');
+      }
+      if(bite===1)await tap('#left');
+      if(bite===2)await tap('#right');
+      await until(()=>window.tutu.tree.correct);
+      await tap('#paw');
+    }
+    await until(()=>window.tutu.tree.phase==='done');
+    step('feed the hungry tree with the paired paw');
+    await pad2.down(1, '#right');
     await until(() => window.tutu.paw === 'find');
     await pad2.up(1);
     await pad2.page.waitForSelector('#paw.lit:not(.again)');
@@ -202,15 +230,16 @@ try {
   await until(() => window.tutu);
   await tv.waitForTimeout(500);
   assert.ok(await tv.locator('#join').isHidden());
-  await pad2.down(1, '#right');
-  await until(() => window.tutu.x > 500);
+  // Start away from the apples so a slow reload cannot enter the basket game.
+  await pad2.down(1, '#left');
+  await until(() => window.tutu.x < 340);
   await pad2.up(1);
   step('reloading the TV keeps the pad');
 
-  await tv.keyboard.down('ArrowLeft');
-  await tv.waitForTimeout(500);
-  assert.equal((await world()).facing, -1);
-  await tv.keyboard.up('ArrowLeft');
+  await tv.bringToFront();
+  await tv.keyboard.down('ArrowRight');
+  await until(() => window.tutu.facing === 1 && window.tutu.speed > 0);
+  await tv.keyboard.up('ArrowRight');
   step('desktop arrows work on the TV page');
 
   await tv.setViewportSize({ width: 1000, height: 900 });

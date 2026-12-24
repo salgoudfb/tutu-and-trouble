@@ -1,3 +1,4 @@
+import { glade } from './glade.ts';
 import { river } from './river.ts';
 const path =
   'M105 476 L129 269 Q121 214 136 205 Q155 191 194 193 Q330 119 444 112 Q445 94 462 94 L466 50 C470 32 566 38 578 57 L572 117 Q586 130 582 148 Q639 163 705 202 Q707 173 720 173 Q760 168 811 193 L803 234 Q820 250 805 272 L795 269 L779 440 L745 520 H671 L693 394 L678 388 L693 271 Q614 230 558 213 L539 423 Q500 432 431 418 L438 307 L445 195 Q434 189 440 178 Q347 184 240 247 L230 276 L207 469 Q195 489 105 476 Z';
@@ -35,6 +36,8 @@ export const files = [
   'jump.png',
   'river.png',
   'apples.png',
+  'tree.png',
+  'fruit.png',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();
@@ -85,6 +88,12 @@ export class Woods {
     this.pics = pics;
   }
   advance(w: World, dt: number, dir: number, press: boolean) {
+    if (w.tree.active) {
+      w.update(dt, 0, false);
+      const cue = w.tree.advance(dt, dir, press);
+      if (cue) sound.play(cue);
+      return;
+    }
     const a = w.apples;
     if (a.active) {
       w.update(dt, 0, false);
@@ -101,9 +110,16 @@ export class Woods {
       this.elapsed = 0;
       a.start();
       sound.play('help');
+    } else if (w.x >= 2540 && a.phase === 'done' && w.tree.phase === 'trail') {
+      w.speed = 0;
+      w.hop = 0;
+      this.elapsed = 0;
+      w.tree.start();
+      sound.play('hunger');
     }
   }
   draw(c: Ctx, w: World, dt: number) {
+    if (w.tree.active) return glade(c, w.tree, this.pics[9]!, this.pics[10]!, paw);
     const bg = this.pics[0]!,
       sheet = this.pics[1]!,
       baby = this.pics[2]!,

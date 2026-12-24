@@ -1,4 +1,15 @@
 const speech = {
+  hunger: 1,
+  maus: 1,
+  baer: 1,
+  nase: 1,
+  banane: 1,
+  melone: 1,
+  nuss: 1,
+  hatschi: 1,
+  lecker: 1,
+  satt: 1,
+
   help: 1,
   eins: 1,
   zwei: 1,
@@ -9,7 +20,7 @@ const speech = {
 };
 const levels = {
   ...speech,
-  brook: 0.30,
+  brook: 0.3,
   step: 0.36,
   wood: 0.3,
   jump: 0.42,
@@ -24,6 +35,7 @@ class ForestAudio {
   private muted = false;
   private brook?: GainNode;
   private speaking = 0;
+  private line?: AudioBufferSourceNode;
   private master?: GainNode;
   private start() {
     if (this.ctx) {
@@ -91,12 +103,13 @@ class ForestAudio {
       this.brook = gain;
       if (this.speaking) gain.gain.value = levels.brook * 0.6;
     } else if (cue in speech) {
+      this.line?.stop();
+      this.line = src;
       // Keep the stream quiet through overlapping lines, then ease it back in.
-      if (++this.speaking === 1)
-        this.brook?.gain.setTargetAtTime(levels.brook * 0.6, ctx.currentTime, 0.035);
+      if (++this.speaking === 1) this.brook?.gain.setTargetAtTime(levels.brook * 0.6, ctx.currentTime, 0.035);
       src.onended = () => {
-        if (--this.speaking === 0)
-          this.brook?.gain.setTargetAtTime(levels.brook, ctx.currentTime, 0.32);
+        if (this.line === src) this.line = undefined;
+        if (--this.speaking === 0) this.brook?.gain.setTargetAtTime(levels.brook, ctx.currentTime, 0.32);
       };
     }
     if (cue === 'step' || cue === 'wood') src.playbackRate.value = 0.92 + Math.random() * 0.16;

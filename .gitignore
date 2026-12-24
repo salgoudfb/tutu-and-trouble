@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+private/
+recordings/
+drawings/
+saves/
+raw-art/
+*.sqlite*
+*.pem
+*.key
+.DS_Store

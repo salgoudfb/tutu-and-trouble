@@ -1,3 +1,5 @@
+import { Cake } from './cake.ts';
+import { bakery, islands } from './kingdom.ts';
 import { Puzzle } from './puzzles.ts';
 import { door } from './door.ts';
 import { Trace, alphabet } from '../shared/trace.ts';
@@ -23,6 +25,9 @@ export const files = [
   'door.webp',
   'snacks.webp',
   'jump.png',
+  'islands.webp',
+  'bakery.webp',
+  'cake.webp',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();
@@ -42,6 +47,7 @@ function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGrad
 export class Woods {
   private previousQuestions: string[] = [];
   private previousFruit = { pairs: -1, pattern: -1 };
+  private previousOrder = '';
   private previousTarget = 0;
   private previousLetter = '';
   private pics: Pic[];
@@ -54,6 +60,7 @@ export class Woods {
       saved = localStorage.getItem(progressKey) ?? '';
     } catch {}
     w.paths = new Paths(saved);
+    w.paths.location = 'islands';
   }
   back(w: World, dir: number, won: boolean) {
     const paths = w.paths!;
@@ -67,7 +74,7 @@ export class Woods {
     sound.stopLine();
     Object.assign(w, new World(), { paths });
   }
-  advance(w: World, dt: number, dir: number, press: boolean) {
+  advance(w: World, dt: number, dir: number, press: boolean, plate?: number) {
     const p = w.paths!;
     dt = Math.min(0.25, dt);
     let replay = false;
@@ -77,6 +84,32 @@ export class Woods {
       if (choice === 'home') return this.back(w, dir, false);
       replay = true;
       p.finished = false;
+    }
+    if (p.location === 'islands') {
+      p.time += dt;
+      if (dir && dir !== p.lastDir) p.island = dir > 0 ? 1 : 0;
+      p.lastDir = dir;
+      p.crossing += Math.sign(p.island - p.crossing) * Math.min(dt * 1.6, Math.abs(p.island - p.crossing));
+      if (!press) return;
+      p.crossing = p.island;
+      p.time = 0;
+      if (!p.island) {
+        p.location = 'map';
+        return;
+      }
+      p.location = 'cake';
+      replay = true;
+    }
+    if (p.location === 'cake') {
+      if (replay) {
+        w.cake = new Cake(this.previousOrder);
+        this.previousOrder = w.cake.first;
+        return;
+      }
+      const cue = w.cake!.advance(dt, dir, press, plate);
+      if (cue) sound.play(cue);
+      if (w.cake!.phase === 'done') this.back(w, dir, true);
+      return;
     }
     if (p.location === 'map' || replay) {
       const stop = replay ? p.selectedStop : p.choose(dt, dir, press);
@@ -134,6 +167,8 @@ export class Woods {
     }
   }
   draw(c: Ctx, w: World, _dt: number) {
+    if (w.paths?.location === 'islands') return islands(c, w.paths, this.pics, paw);
+    if (w.cake) return bakery(c, w.cake, this.pics, paw);
     if (w.paths?.finished || w.paths?.location === 'map') return clearing(c, w.paths, this.pics, paw);
     if (w.puzzle) return playBoard(c, w.puzzle, this.pics, paw);
     if (w.paths?.location === 'door') return door(c, w.trace, this.pics);

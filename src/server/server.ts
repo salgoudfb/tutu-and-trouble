@@ -54,7 +54,7 @@ export function createGame({ config, publicDir, assetsDir, log = () => {}, qr = 
       if (path === '/health') return reply(200, 'application/json', '{"ok":true}');
       if (path === '/assets/manifest.json') return reply(200, 'application/json', JSON.stringify(manifest(assetsDir)));
       if (['brook','jump','wood','step','find','help','eins','zwei','drei','vier','fuenf','danke','hunger','maus','baer','nase','banane','melone','nuss','hatschi','lecker','satt','affe','esel','katze','zebra','apfel','erdbeere','kirsche','zitrone','sechs','sieben','acht','neun','zehn','fehlen','zuviel'].some(n=>path==='/woods/'+n+'.mp3')) return reply(200,'audio/mpeg',readFileSync(join(publicDir,path)));
-      if (/^\/woods\/(?:(?:woods|friends|baby|jump|river|apples|tree|fruit)\.png|(?:walk|run|idle|paths|smile|door|snacks)\.webp)$/.test(path)) {
+      if (/^\/woods\/(?:(?:woods|friends|baby|jump|river|apples|tree|fruit)\.png|(?:walk|run|idle|paths|smile|door|snacks|cake|bakery|islands)\.webp)$/.test(path)) {
         return reply(200, path.endsWith('.png') ? 'image/png' : 'image/webp', readFileSync(join(publicDir, path)));
       }
       const page = pages[path];

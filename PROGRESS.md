@@ -42,3 +42,10 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 ## 03 • Tablet play
 
 [Section 4 activity backlog](docs/tablet.md) tracks the original solo and two-player ideas, including drawing, light, tilt, sound, gestures and cooperative play.
+
+## 04 • Kingdom of Cake
+
+- [x] Travel between two islands and show completion stars for each.
+- [x] Finish three birthday orders with one or two fruit types. Each choice set has one solution.
+- [x] Choose a plate on the controller, reload mid-order, replay and return to the woods. Tested with emulated devices and desktop input.
+- [ ] Check whether a first-time player understands that the order includes the fruit already on the cake.

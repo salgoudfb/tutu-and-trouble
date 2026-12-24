@@ -2,6 +2,7 @@ import { INPUT_TIMEOUT_MS, type PadInput } from '../shared/protocol.ts';
 
 /** Turns pad packets into a direction and single paw presses, and lets go when packets stop. */
 export class PadGate {
+  plate?:number;
   ink: PadInput['ink'];
   private seq = -1;
   private x = 0;
@@ -21,7 +22,7 @@ export class PadGate {
 
   /** Call when a pad joins or leaves. Its sequence starts again. */
   reset() {
-    this.ink=undefined;this.seq = -1;
+    this.plate=undefined;this.ink=undefined;this.seq = -1;
     this.x = 0;
     this.at = -Infinity;
     this.act = true;
@@ -29,8 +30,9 @@ export class PadGate {
     this.returning = false;
   }
 
-  receive({ seq, x, act, home, ink }: PadInput, now: number) {
+  receive({ seq, x, act, home, ink, plate }: PadInput, now: number) {
     if (seq <= this.seq) return;
+    if(plate!==undefined)this.plate=plate;
     if(ink)this.ink=ink;
     if (home) this.home();
     this.seq = seq;

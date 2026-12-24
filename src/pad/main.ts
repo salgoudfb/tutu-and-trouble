@@ -1,5 +1,5 @@
 import {bindTrace,isInk,Trace} from '../shared/trace.ts';
-import { CLOSE, parseJson, type Paw, REPEAT_MS, type ToPad } from '../shared/protocol.ts';
+import { isTray,CLOSE, parseJson, type Paw, REPEAT_MS, type ToPad } from '../shared/protocol.ts';
 import { type Control, Held } from './held.ts';
 
 const KEY = 'tutu-pad';
@@ -62,7 +62,11 @@ function connect() {
       send();
     }
     if (m.t === 'paw') light(m.paw);
-    if (m.t === 'tv') show(m.on ? undefined : 'wait');
+    if (m.t === 'tv') {
+      show(m.on ? undefined : 'wait');
+      // A reconnecting TV needs the current button state before the next paw press.
+      if (m.on) send(true);
+    }
   };
   socket.onclose = ({ code }) => {
     joined = false;
@@ -94,7 +98,30 @@ setInterval(()=>{
    ws.send(JSON.stringify({seq:seq++,x:0,act:false,ink}));
  }
 },50);
+const plates=document.getElementById('plates')!;
+const dishes=Array.from(plates.querySelectorAll('button'));
+dishes.forEach((dish,plate)=>dish.addEventListener('pointerdown',e=>{
+ if(e.isPrimary&&!dish.disabled&&joined&&ws?.readyState===WebSocket.OPEN)
+  ws.send(JSON.stringify({seq:seq++,x:0,act:false,plate}));
+}));
 function light(paw: Paw) {
+ plates.hidden=!isTray(paw);
+ if(isTray(paw)){
+   held.clear();refresh();guide=undefined;board.hidden=true;pad.style.display='none';
+   const order=paw.split(':');
+   dishes.forEach((dish,i)=>{
+    dish.disabled=paw[5]==='w';
+    dish.textContent='';
+    const items=[...order[i+2]!];
+    dish.setAttribute('aria-label',items.map(v=>['Erdbeere','Kirsche','Zitrone'][Number(v)]).join(', '));
+    for(const v of items){
+     const piece=document.createElement('span');
+     piece.style.backgroundPosition=Number(v)*50+'% center';
+     dish.appendChild(piece);
+    }
+   });
+   return;
+ }
  if(isInk(paw)){
    if(!guide||guide.letter!==paw[4]){held.clear();refresh();guide=new Trace(paw[4]!)}
    confirmed=paw;guide.merge(paw);board.hidden=false;pad.style.display='none';return;

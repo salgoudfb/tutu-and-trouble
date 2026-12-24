@@ -4,15 +4,27 @@ A plush monster ballerina, fourteen mischievous babies and a tablet that can sen
 
 A cooperative adventure for early learners. A phone or tablet joins the TV by scanning a QR code. Children can play without reading. A wrong guess should earn a funny reaction and another go.
 
-**Current milestone — The Whispering Woods.** Choose between counting apples, feeding an oak, opening a letter door, finishing patterns and matching pairs.
+**Two islands and six games.** Choose the Whispering Woods or visit the royal bakery in the Kingdom of Cake.
 
-Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The illustrated woods are the default. The longer adventure in the brief is still in development.
+Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The game opens on the island map. The longer adventure in the brief is still in development.
 
-![Five activities in Whispering Woods](docs/paths.jpg)
+![Choose an island](docs/islands.jpg)
 
 ## First play
 
-Move Tutu left or right under a picture and press the pink paw (Space or Enter on a keyboard). All five games are open. Click a picture directly on a desktop. The house on the controller or Escape leaves an activity early.
+Choose **Flüsterwald** on the left or **Tortenreich** on the right. Move Tutu with the arrows and press the paw (Space or Enter). On desktop, click either island. The house button or Escape backs out one level. In the woods, the small map at bottom left also returns to the islands.
+
+### Kingdom of Cake
+
+The chef shows the total number of each fruit wanted. Count the fruit already on the icing and tap the plate that completes the order. The phone becomes three plates. Desktop players can click a plate or use arrows and Space. The first order uses one fruit, the second introduces another and the third starts with both on the cake. Wrong plates wiggle without revealing the solution. A replay starts with a different fruit.
+
+![The final birthday order](docs/bakery.jpg)
+
+### Whispering Woods
+
+All five woodland games are open. Choose a picture with the arrows and paw or click it directly.
+
+![Five activities in Whispering Woods](docs/paths.jpg)
 
 After the celebration, press the paw for another round (Nochmal), or move right and press it for home (Zurück). You can also click either symbol. Gold stars mark completed paths and stay visible on repeat visits. Only the completed path names are saved, in the TV browser's local storage for this site. A different preview URL or browser starts fresh. If storage is unavailable, stars last until reload.
 
@@ -70,7 +82,7 @@ Open the TV page at that same address or at `localhost`. Other addresses are ref
 ## How it fits together
 
 - `src/tv` owns the game. `world.ts` tracks movement and the reveal. `apples.ts` handles catches and assistance. `paths.ts` tracks choices and stars. `clearing.ts`, `woods.ts`, `glade.ts` and `river.ts` paint the activities. The original placeholder scene remains available with `?classic`.
-- `src/pad` reports buttons and lit letter points.
+- `src/pad` reports buttons, plate choices and lit letter points.
 - `src/server` serves the pages, pairs one pad with one TV and passes input on. It keeps nothing on disk.
 - A code works once and for at most two minutes. After a Wi-Fi blip or reload the same pad returns by itself until another pad is paired.
 
@@ -91,7 +103,7 @@ Do not forward the port on the router. The game has no login beyond the pairing 
 | Chapter | Play | Learning |
 | --- | --- | --- |
 | Whispering Woods | Count apples, feed the oak, trace letters, complete patterns and match cards | Counting and German initial sounds |
-| Kingdom of Cake | Feed a royal birthday party | Quantities and addition |
+| Kingdom of Cake | Finish three royal birthday cakes | Quantities and addition |
 | Rainbow Isles | Repair colourful trails | Patterns |
 | Tick-Tock Town | Route little trains | Sequencing |
 | The Bubble Below | Fit shapes into a reef | Spatial reasoning |

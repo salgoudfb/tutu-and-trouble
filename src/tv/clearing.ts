@@ -3,9 +3,9 @@ import { stops, type Paths } from './paths.ts';
 import type { Puzzle } from './puzzles.ts';
 type C = CanvasRenderingContext2D;
 type Pics = HTMLImageElement[];
-type Paw = (c: C, x: number, y: number, r: number, color: string) => void;
+export type Paw = (c: C, x: number, y: number, r: number, color: string) => void;
 const { sin, cos, PI } = Math;
-function rounded(c: C, x: number, y: number, w: number, h: number, r: number) {
+export function rounded(c: C, x: number, y: number, w: number, h: number, r: number) {
   c.moveTo(x + r, y);
   c.arcTo(x + w, y, x + w, y + h, r);
   c.arcTo(x + w, y + h, x, y + h, r);
@@ -13,13 +13,13 @@ function rounded(c: C, x: number, y: number, w: number, h: number, r: number) {
   c.arcTo(x, y, x + w, y, r);
   c.closePath();
 }
-function disc(c: C, x: number, y: number, r: number, color: string) {
+export function disc(c: C, x: number, y: number, r: number, color: string) {
   c.fillStyle = color;
   c.beginPath();
   c.arc(x, y, r, 0, 7);
   c.fill();
 }
-function star(c: C, x: number, y: number, r: number) {
+export function star(c: C, x: number, y: number, r: number) {
   c.beginPath();
   for (let j = 0; j < 10; j++) {
     const s = j % 2 ? r * 0.52 : r;
@@ -48,7 +48,7 @@ function background(c: C, pics: Pics, t: number, night = false) {
       '#fffbb0bd',
     );
 }
-function fruit(c: C, p: Pics, i: number, x: number, y: number, s: number) {
+export function fruit(c: C, p: Pics, i: number, x: number, y: number, s: number) {
   if (i === 3) c.drawImage(p[5]!, 385, 0, 490, 530, x - s / 2, y - s / 2, s, s);
   else {
     const sheet = p[i < 3 ? 7 : 11]!,
@@ -67,12 +67,12 @@ function medal(c: C, x: number, y: number, r: number, lit: boolean, color = '#ff
   disc(c, x, y, r - 5, lit ? '#ffbf35' : '#95502a');
   disc(c, x, y, r - 9, color);
 }
-function pawBadge(c: C, x: number, y: number, paw: Paw, t: number) {
+export function pawBadge(c: C, x: number, y: number, paw: Paw, t: number) {
   disc(c, x, y, 32, '#fff6d0');
   disc(c, x, y, 28, '#eb5381');
   paw(c, x, y, 25 + sin(t * 5) * 2, 'white');
 }
-function arrow(c: C, x: number, y: number, d: number) {
+export function arrow(c: C, x: number, y: number, d: number) {
   c.save();
   c.translate(x, y);
   c.scale(d, 1);
@@ -89,7 +89,7 @@ function arrow(c: C, x: number, y: number, d: number) {
   c.stroke();
   c.restore();
 }
-function title(c: C, s: string, x: number, y: number, size: number) {
+export function title(c: C, s: string, x: number, y: number, size: number) {
   c.textAlign = 'center';
   c.font = 'bold ' + size + 'px Georgia,serif';
   c.fillStyle = '#fff6d0';
@@ -136,6 +136,16 @@ function firstVisible(p: Paths) {
   return Math.max(0, Math.min(p.selected - 2, stops.length - 5));
 }
 export function tapMenu(p: Paths, x: number, y: number) {
+  if (p.location === 'islands') {
+    if (Math.abs(x - 640) < 60) return false;
+    p.island = x > 640 ? 1 : 0;
+    return true;
+  }
+  if (p.location === 'map' && x < 155 && y > 568 && !p.travel) {
+    p.location = 'islands';
+    p.time = 0;
+    return false;
+  }
   if (p.finished) {
     if (Math.hypot(Math.abs(x - 640) - 157, y - 367) > 120) return false;
     p.replay = x < 640;
@@ -151,6 +161,7 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
   const t = p.time,
     u = p.travel;
   background(c, pics, t);
+  if (p.finished && p.location === 'cake') c.drawImage(pics[14]!, 0, 0, 1280, 720);
   if (p.finished) {
     c.fillStyle = '#06282a70';
     c.fillRect(0, 0, 1280, 720);
@@ -176,6 +187,17 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
     }
     c.restore();
     return;
+  }
+  if (!u) {
+    c.save();
+    c.beginPath();
+    c.arc(76, 639, 54, 0, 7);
+    c.clip();
+    c.drawImage(pics[13]!, 22, 585, 108, 108);
+    c.restore();
+    c.strokeStyle = '#ffeca5';
+    c.lineWidth = 5;
+    c.stroke();
   }
   const start = firstVisible(p);
   const xAt = (i: number) => 640 + (i - start - (Math.min(5, stops.length) - 1) / 2) * spacing;

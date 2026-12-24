@@ -24,6 +24,7 @@ export interface SceneOptions {
 
 export class Bridge extends Phaser.Scene {
   private tapped=false;
+  private plate?:number;
   private woods?: Woods;
   private surface?: Phaser.Textures.CanvasTexture;
   readonly world = new World();
@@ -71,6 +72,12 @@ export class Bridge extends Phaser.Scene {
       canvas.addEventListener('pointerdown',e=>{
         if(!e.isPrimary || e.button!==0)return;
         const b=canvas.getBoundingClientRect();
+        if(this.world.cake){
+          const x=1280*(e.clientX-b.left)/b.width,y=720*(e.clientY-b.top)/b.height;
+          const i=Math.round((x-640)/405)+1;
+          if(i>=0&&i<3&&Math.abs(x-235-i*405)<174&&Math.abs(y-605)<110)this.plate=i;
+          return;
+        }
         this.tapped=tapMenu(this.world.paths!,1280*(e.clientX-b.left)/b.width,720*(e.clientY-b.top)/b.height);
       });
       bindTrace(this.game.canvas,()=>this.world.paths?.location==='door'&&!this.world.paths.finished?this.world.trace:undefined,true);
@@ -166,7 +173,8 @@ export class Bridge extends Phaser.Scene {
         gate.ink=undefined;
       }
       if(gate.takeHome())this.woods.back(this.world,dir,false);
-      else this.woods.advance(this.world,elapsed,dir,pressed);
+      else this.woods.advance(this.world,elapsed,dir,pressed,this.plate??gate.plate);
+      this.plate=gate.plate=undefined;
     }
     else this.world.update(elapsed, dir, pressed);
 

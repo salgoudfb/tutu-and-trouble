@@ -1,14 +1,16 @@
 export const stops = ['apples', 'tree', 'door', 'pattern', 'pairs'] as const;
-type Stop = (typeof stops)[number];
+type Stop = (typeof stops)[number] | 'cake';
 export const progressKey = 'tutu.woods.stars.v1';
 export class Paths {
-  location: Stop | 'map' = 'map';
+  island = 0;
+  crossing = 0;
+  location: Stop | 'islands' | 'map' = 'map';
   selected = 2;
   position = this.selected;
   finished = false;
   replay = true;
   finish(dir: number) {
-    if (this.location === 'map') return;
+    if (this.location === 'map' || this.location === 'islands') return;
     this.stars.add(this.location);
     this.finished = true;
     this.replay = true;
@@ -26,7 +28,7 @@ export class Paths {
   lastDir = 0;
   stars = new Set<Stop>();
   constructor(saved = '') {
-    for (const stop of stops) if (saved.split(',').includes(stop)) this.stars.add(stop);
+    for (const stop of [...stops, 'cake'] as const) if (saved.split(',').includes(stop)) this.stars.add(stop);
   }
   get selectedStop() {
     return stops[this.selected]!;
@@ -54,9 +56,10 @@ export class Paths {
     this.lastDir = dir;
   }
   back(dir: number, won: boolean) {
-    if (won && this.location !== 'map') this.stars.add(this.location);
+    if (won && this.location !== 'map' && this.location !== 'islands') this.stars.add(this.location);
     this.finished = false;
-    this.location = 'map';
+    this.location =
+      this.location === 'cake' || this.location === 'map' || this.location === 'islands' ? 'islands' : 'map';
     this.travel = 0;
     this.time = 0;
     this.lastDir = dir;

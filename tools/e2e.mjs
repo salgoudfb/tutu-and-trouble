@@ -126,6 +126,49 @@ try {
     step('random target with grouped apples');
   }
   await tv.keyboard.press('Shift');
+  await until(()=>window.tutu.paths?.location==='islands');
+  await shot('islands');
+  await tap(pad,'#right');
+  await tap(pad,'#paw');
+  await until(()=>!!window.tutu.cake);
+  const dishes=pad.page.locator('#plates button');
+  await dishes.first().waitFor({state:'visible'});
+  const firstOrder=await tv.evaluate(()=>window.tutu.cake.first);
+  for(let n=0;n<3;n++){
+    await until(n=>window.tutu.cake.round===n&&window.tutu.cake.phase==='pick',n);
+    if(n===1){
+      await pad.page.reload();
+      await pad.page.waitForSelector('#cover',{state:'hidden'});
+      await dishes.first().waitFor({state:'visible'});
+    }
+    await tv.waitForTimeout(360);
+    await shot('cake'+n);
+    await pad.page.screenshot({path:'shots/tray'+n+'.png'});
+    const {plates,answer}=await tv.evaluate(()=>({plates:window.tutu.cake.plates,answer:window.tutu.cake.answer}));
+    const read=()=>dishes.evaluateAll(ds=>ds.map(d=>Array.from(d.children,x=>parseFloat(x.style.backgroundPosition)/50).join('')));
+    assert.deepEqual(await read(),plates);
+    if(!n){
+      await tap(pad,'#plates button:nth-child('+((answer+1)%3+1)+')');
+      await until(()=>window.tutu.cake.phase==='oops');
+      await until(()=>window.tutu.cake.phase==='pick');
+      assert.deepEqual(await read(),plates);
+      await tv.waitForTimeout(150);
+    }
+    await tap(pad,'#plates button:nth-child('+(answer+1)+')');
+    await until(()=>window.tutu.cake.phase==='serve');
+  }
+  await until(()=>window.tutu.cake.elapsed>1.18);
+  await shot('party');
+  await until(()=>window.tutu.paths.finished);
+  await tv.waitForTimeout(350);
+  await tap(pad,'#paw');
+  await until(old=>window.tutu.cake?.first && window.tutu.cake.first!==old,firstOrder);
+  await tap(pad,'#home');
+  await until(()=>window.tutu.paths.location==='islands');
+  await tap(pad,'#left');
+  await tap(pad,'#paw');
+  await until(()=>window.tutu.paths.location==='map');
+  step('bakery, wrong plate, phone reload, party, replay and return to woods');
   await shot('paths');
   await visit(pad,2);
   const canvas=pad.page.locator('#trace');
@@ -224,12 +267,13 @@ try {
     await tap(pad2,'#paw');
   }
   await finish(pad2);
-  assert.equal(await tv.evaluate(()=>window.tutu.paths.stars.size),5);
+  assert.equal(await tv.evaluate(()=>window.tutu.paths.stars.size),6);
   await shot('stars');
   step('five games completed including sneeze and retry');
   await tv.reload();
-  await until(()=>window.tutu?.paths?.stars.size===5);
+  await until(()=>window.tutu?.paths?.stars.size===6);
   await pad2.page.waitForSelector('#cover',{state:'hidden'});
+  await tap(pad2,'#paw');
   await visit(pad2,0);
   await tap(pad2,'#home');
   await until(()=>window.tutu.paths.location==='map');

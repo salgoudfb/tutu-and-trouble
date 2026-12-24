@@ -34,7 +34,8 @@ Details and current values are in the [asset specification](docs/assets.md).
 - [x] Cross the bridge and replay the baby reveal. Played twice in a row by `npm run e2e` at 1080p and 720p.
 - [ ] Integrate the walk loop and compare planted feet against the deck.
 - [ ] Record one minute of frame timings on the target TV and test from the sofa. Open `/tv?stats`. Only software-rendered desktop runs exist so far, and they say nothing about a TV.
-- [ ] Build the container image and check it on the home network. The build steps pass outside Docker. The image itself is not built yet.
+- [x] Build the container image and start it. Healthy in the [first CI run](https://github.com/salgoudfb/tutu-and-trouble/actions/runs/51586609687).
+- [ ] Check the container on the home network from a phone and the TV.
 
 ## 02 • First adventure
 

@@ -184,7 +184,9 @@ try {
   }
   await shot('pattern');
   await pick(await tv.evaluate(()=>(window.tutu.puzzle.answer+1)%3));
-  await until(()=>window.tutu.puzzle.hint);
+  await until(()=>window.tutu.puzzle.ready);
+  assert.ok(await tv.evaluate(()=>window.tutu.puzzle.round===0 && window.tutu.puzzle.cursor!==window.tutu.puzzle.answer));
+  await shot('pattern-retry');
   for(let i=0;i<3;i++){
     await until(n=>window.tutu.puzzle.round===n&&window.tutu.puzzle.ready,i);
     await pick(await tv.evaluate(()=>window.tutu.puzzle.answer));
@@ -212,7 +214,8 @@ try {
       await shot('oak');
       await tap(pad2,await tv.evaluate(()=>window.tutu.tree.target.goal===0)?'#right':'#left');
       await tap(pad2,'#paw');
-      await until(()=>window.tutu.tree.hint&&window.tutu.tree.ready);
+      await until(()=>window.tutu.tree.ready && window.tutu.tree.choice===-1);
+      await shot('oak-retry');
     }
     await tap(pad2,"#left");
     const diff=await tv.evaluate(()=>window.tutu.tree.target.goal-window.tutu.tree.choice);

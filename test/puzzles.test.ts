@@ -29,11 +29,15 @@ test('patterns have three solvable rounds with unlimited retry', () => {
   for (let i = 0; i < 3; i++) {
     assert.equal(new Set(q.cards).size, 3);
     assert.ok(q.answer >= 0);
-    q.cursor = (q.answer + 1) % 3;
+    const choices = [...q.cards];
+    const wrong = (q.answer + 1) % 3;
+    q.cursor = wrong;
     q.advance(0.1, 0, true);
     q.advance(2, 0, false);
     assert.equal(q.round, i);
-    assert.ok(q.hint);
+    assert.ok(q.ready);
+    assert.deepEqual(q.cards, choices);
+    assert.equal(q.cursor, wrong);
     q.cursor = q.answer;
     q.advance(0.1, 0, true);
     q.advance(2, 0, false);

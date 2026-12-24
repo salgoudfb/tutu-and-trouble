@@ -17,7 +17,6 @@ export class Puzzle {
   matched = new Set<number>();
   cards: number[] = [];
   row: number[] = [];
-  hint = false;
   done = false;
   readonly kind: PuzzleKind;
   constructor(kind: PuzzleKind, previous = -1) {
@@ -45,7 +44,6 @@ export class Puzzle {
       ][this.round]!;
       this.cards = shuffle([a, b, c]);
       this.cursor = 1;
-      this.hint = false;
     }
   }
   get answer() {
@@ -70,7 +68,7 @@ export class Puzzle {
         } else if (this.cursor === this.answer) {
           if (++this.round === 3) this.done = true;
           else this.deal(this.row[0]!);
-        } else this.hint = true;
+        }
       }
       return;
     }

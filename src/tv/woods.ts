@@ -22,6 +22,7 @@ export const files = [
   'smile.webp',
   'door.webp',
   'snacks.webp',
+  'jump.png',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();

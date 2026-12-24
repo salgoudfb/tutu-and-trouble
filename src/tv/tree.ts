@@ -44,7 +44,6 @@ export class Tree {
   choice = -1;
   age = 0;
   time = 0;
-  hint = false;
   private lastDir = 0;
   private repeat = 0;
   get active() {
@@ -107,7 +106,6 @@ export class Tree {
         return !this.correct ? 'hatschi' : this.round === 2 ? 'satt' : 'lecker';
       if (this.age >= (this.correct && this.round === 2 ? 3.7 : 2.2)) {
         if (!this.correct) {
-          this.hint = true;
           return this.ask();
         }
         if (this.round === 2) {
@@ -116,7 +114,6 @@ export class Tree {
         }
         this.round++;
         this.choice = -1;
-        this.hint = false;
         return this.ask();
       }
     }

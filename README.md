@@ -22,7 +22,7 @@ Press a key on the TV or select **Enable sound** if the browser blocks audio. A 
 - **Oak** — Three different questions per visit from A, B, E, K, M, N and Z. The oak waits after his question. Press left or right for the first or last item, move toward the centre to hear the middle one and press the paw to feed him. The next visit uses three other letters. Each menu has exactly one match.
 - **Letter door** — Trace the illuminated guide on the phone or tablet. On the static preview, drag a mouse or finger directly on the TV canvas. Start with A, then try E, K, M, N and Z on later visits. Cover most of each stroke in any order to open the door.
 
-- **Patterns** — Pick the next fruit in three sequences. A wrong guess gives a hint.
+- **Patterns** — Pick the next fruit in three sequences. A wrong guess wiggles and leaves the same puzzle open.
 - **Pairs** — Study six cards for three seconds, then turn over two at a time. Found pairs stay visible. Take as many turns as you like.
 
 ![Finish the pattern](docs/pattern.jpg)

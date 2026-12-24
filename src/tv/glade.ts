@@ -93,13 +93,12 @@ export function glade(
   for (let i = 0; i < 3; i++) {
     const x = 323 + i * 317,
       selected = g.choice === i,
-      y = 558 - (selected ? 13 : 0),
-      hint = g.hint && i === g.target.goal;
-    if (hint || selected) {
+      y = 558 - (selected ? 13 : 0);
+    if (selected) {
       c.save();
       c.shadowColor = '#ffe46e';
       c.shadowBlur = 26;
-      disk(x, y, 108 + 4 * sin(5 * t), hint ? '#fff5b4' : '#ffc962');
+      disk(x, y, 108 + 4 * sin(5 * t), '#ffc962');
       c.restore();
     }
     disk(x, y + 6, 103, '#51260eac');

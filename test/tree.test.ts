@@ -24,11 +24,10 @@ test('no accidental movement from holding the trail arrow, no timeout', () => {
   wait(30, 1);
   assert.equal(world.paw, 'off');
   assert.equal(tree.choice, -1);
-  assert.equal(tree.hint, false);
   assert.equal(tree.round, 0);
   assert.deepEqual(cues.slice(0, 2), ['maus', 'maus']);
 });
-test('wrong food comes back and a hint remains until the right bite', () => {
+test('wrong food comes back and the oak repeats the question with no selection', () => {
   const { tree, world, tick, wait, cues } = encounter();
   wait(8);
   tick(-1);
@@ -38,14 +37,15 @@ test('wrong food comes back and a hint remains until the right bite', () => {
   tick(1, true);
   assert.equal(tree.choice, 0);
   wait(6);
-  assert.ok(tree.hint && tree.ready);
+  assert.ok(tree.ready);
+  assert.equal(tree.choice, -1);
+  assert.equal(world.paw, 'off');
   assert.deepEqual(cues, ['maus', 'banane', 'hatschi', 'maus']);
   tick(-1);
   tick(1);
   tick(0, true);
   wait(3);
   assert.equal(tree.round, 1);
-  assert.equal(tree.hint, false);
 });
 test('three bites, one move per held arrow, then the path reopens', () => {
   const { tree, wait, tick, cues } = encounter();

@@ -31,7 +31,7 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 - [x] Remove food initials and drive the oak mouth from speech. Limit brook audio to the bridge and apple game.
 
 - [x] Collect 1–3 apples per catch to reach a changing total from 5 to 10.
-- [x] Choose from randomised foods for seven German initials. Tested selection, hints, sneeze, recovery and all three bites.
+- [x] Choose from randomised foods for seven German initials. Tested selection, neutral retries, sneeze, recovery and all three bites.
 - [x] Retire the bridge hunt from the activity menu. Keep the early prototype available under `?classic`.
 - [x] Trace a letter on the controller to open the door. Desktop users can trace with a mouse.
 - [ ] Complete a footprint pattern.

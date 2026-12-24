@@ -1,3 +1,4 @@
+import { tutu } from './tutu.ts';
 import { stops, type Paths } from './paths.ts';
 import type { Puzzle } from './puzzles.ts';
 type C = CanvasRenderingContext2D;
@@ -201,29 +202,14 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
     c.restore();
   }
   const x = xAt(p.position),
-    y = 628 - 235 * u;
+    y = 628;
   if (!u)
     for (const d of [-1, 1]) if (stops[p.selected + d]) arrow(c, x + d * (119 + sin(t * 4) * 6), 525, d);
   c.save();
   c.translate(x, y);
   const moving = p.position !== p.selected;
-  const frame = moving || u ? Math.floor(t * 24) % 13 : Math.floor(t * 8) % 32;
-  c.scale((p.position > p.selected || (!moving && p.selected > 2) ? -1 : 1) * (1 - u * 0.55), 1 - u * 0.55);
-  c.fillStyle = '#30120c66';
-  c.beginPath();
-  c.ellipse(0, 0, 65, 12, 0, 0, 7);
-  c.fill();
-  c.drawImage(
-    pics[moving ? 3 : u ? 1 : 2]!,
-    (frame % 4) * 512,
-    Math.floor(frame / 4) * 512,
-    512,
-    512,
-    -140,
-    -253,
-    280,
-    280,
-  );
+  c.scale(p.position > p.selected || (!moving && p.selected > 2) ? -1 : 1, 1);
+  tutu(c, pics, t, 280, u ? 'jump' : moving ? 'run' : 'idle', u, 1);
   c.restore();
   if (u > 0.75) {
     c.globalAlpha = (u - 0.75) * 4;
@@ -260,8 +246,7 @@ export function playBoard(c: C, q: Puzzle, p: Pics, paw: Paw) {
     const x = 640 + (i - (q.cards.length - 1) / 2) * (pairs ? 198 : 292),
       y = (pairs ? 338 : 517) - (lit ? 12 : 0);
     const face = !pairs || q.preview || q.first === i || q.second === i || matched;
-    const hint = q.hint && i === q.answer,
-      r = pairs ? 86 : 100;
+    const r = pairs ? 86 : 100;
     c.save();
     c.translate(x, y);
     if (lit && q.wait && !pairs && !correct) c.translate(8 * sin(q.wait * 32), 0);
@@ -282,9 +267,9 @@ export function playBoard(c: C, q: Puzzle, p: Pics, paw: Paw) {
         star(c, 0, 0, 37);
         for (const d of [-1, 1]) disc(c, 0, d * 80, 6, '#efca78');
       }
-    } else medal(c, 0, 0, r, lit || hint);
+    } else medal(c, 0, 0, r, lit);
     if (face) fruit(c, p, value, 0, 0, pairs ? 142 : 148);
-    if (matched || hint) star(c, -58, -86, 21);
+    if (matched) star(c, -58, -86, 21);
     if (lit && q.ready && !matched && q.first !== i) pawBadge(c, r - 24, pairs ? -100 : -75, paw, t);
     c.restore();
   });

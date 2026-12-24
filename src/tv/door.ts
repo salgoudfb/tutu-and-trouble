@@ -1,3 +1,4 @@
+import { tutu } from './tutu.ts';
 import type { Trace } from '../shared/trace.ts';
 export function door(c: CanvasRenderingContext2D, g: Trace, pics: HTMLImageElement[]) {
   c.save();
@@ -22,18 +23,12 @@ export function door(c: CanvasRenderingContext2D, g: Trace, pics: HTMLImageEleme
     c.rect(640 - 240 * u, 0, 480 * u, 600);
     c.clip();
     c.drawImage(pics[8]!, 110, 60, 1060, 546);
-    const f = Math.floor(g.time * 8) % 32;
-    c.drawImage(
-      pics[2]!,
-      (f % 4) * 512,
-      Math.floor(f / 4) * 512,
-      512,
-      512,
-      446,
-      240 - 40 * Math.abs(Math.sin(g.time * 5)),
-      388,
-      388,
-    );
+    // Wait until the opening is wide enough for her outstretched arms.
+    c.save();
+    c.translate(640, 577);
+    const age = g.celebration - 0.89;
+    tutu(c, pics, g.time, 369, 'jump', age < 1.17 ? age : age - 1.17);
+    c.restore();
     c.fillStyle = 'rgba(255,244,154,' + (1 - u) + ')';
     c.fillRect(400, 0, 480, 600);
     c.restore();

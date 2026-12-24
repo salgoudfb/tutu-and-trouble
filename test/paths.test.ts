@@ -9,10 +9,14 @@ function visit(p: Paths) {
   for (let i = 0; i < 4; i++) p.choose(0.25, 0, false);
 }
 test('all paths are open from the start and a held direction moves once', () => {
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < stops.length; i++) {
     const p = new Paths();
-    p.choose(0.1, i - 1, false);
-    p.choose(0.1, i - 1, false);
+    const d = Math.sign(i - p.selected);
+    while (p.selected !== i) {
+      p.choose(0.1, 0, false);
+      p.choose(0.1, d, false);
+    }
+    p.choose(0.1, d, false);
     visit(p);
     assert.equal(p.location, stops[i]);
     p.back(1, true);
@@ -28,7 +32,7 @@ test('replays keep one star and early exits never award one', () => {
   p.choose(0.1, -1, false);
   visit(p);
   p.back(0, false);
-  assert.deepEqual([...p.stars], ['tree', 'bridge']);
+  assert.deepEqual([...p.stars], ['tree', 'door']);
 });
 test('home consumes no paw press and ignores repeated network packets', () => {
   const gate = new PadGate();

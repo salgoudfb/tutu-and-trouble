@@ -104,7 +104,7 @@ try {
     for(let i=0;i<Math.abs(index-start);i++)await tap(p,index<start?'#left':'#right');
     assert.equal(await tv.evaluate(()=>window.tutu.paths.selected),index);
     await tap(p,'#paw');
-    await until(i=>window.tutu.paths.location===['apples','tree','bridge','door'][i],index);
+    await until(i=>window.tutu.paths.location===['apples','tree','door','pattern','pairs'][i],index);
   }
   const shot=path=>tv.screenshot({path:'shots/'+path+'.png',style:'#stats,#sound{display:none!important}'});
   async function collect(controller) {
@@ -122,12 +122,12 @@ try {
       await controller.up(4);
       await until(n=>window.tutu.apples.count>n,n);
     }
-    await until(()=>window.tutu.paths.stars.has('apples')&&window.tutu.paths.location==='map');
+    await finish(controller);
     step('random target with grouped apples');
   }
   await tv.keyboard.press('Shift');
   await shot('paths');
-  await visit(pad,3);
+  await visit(pad,2);
   const canvas=pad.page.locator('#trace');
   await canvas.waitFor({state:'visible'});
   await shot('door');
@@ -149,65 +149,26 @@ try {
   await shot('magic');
   await until(()=>window.tutu.paths.stars.has('door'));
   step('touch letter, resume halfway and open the magic door');
+  async function finish(controller){
+    await until(()=>window.tutu.paths.finished);
+    await tv.waitForTimeout(360);
+    await tap(controller,'#right');
+    await tap(controller,'#paw');
+    await until(()=>window.tutu.paths.location==='map');
+  }
+  await shot('again');
+  await tv.waitForTimeout(300);
+  await tap(pad,'#paw');
+  await until(()=>!window.tutu.paths.finished && window.tutu.trace.letter!=='A');
+  await tap(pad,'#home');
   await collect(pad);
-  await visit(pad,2);
-  await pad.down(4,'#left');
-  await until(()=>window.tutu.x<300);
-  await pad.up(4);
-  await tv.waitForTimeout(350);
-  let before = (await world()).x;
-  await pad.down(1, '#right');
-  await tv.waitForTimeout(900);
-  assert.ok((await world()).x > before + 80);
-  const walkingShot = tv.screenshot({ path: 'shots/2-walk.png' });
-  await pad.move(1, '#left');
-  await tv.waitForTimeout(500);
-  assert.equal((await world()).facing, -1);
-  await pad.down(2, '#right');
-  await tv.waitForTimeout(400);
-  assert.equal((await world()).facing, 1);
-  await pad.down(3, '#paw');
-  await until(() => window.tutu.hop > 0 && window.tutu.speed > 0);
-  await pad.cancel();
-  await walkingShot;
-  await tv.waitForTimeout(400);
-  assert.equal((await world()).speed, 0);
-  step('hold, slide, reverse, two fingers with the paw, and cancelled touches');
-
-  await pad.down(1, '#right');
-  await tv.waitForTimeout(300);
-  await pad.page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await tv.waitForTimeout(400);
-  assert.equal((await world()).speed, 0);
-  await pad.up(1);
-  step('losing focus stops Tutu');
-
-  // Freeze the page mid-press: no release is sent, so only the TV's own timeout can stop her.
-  await pad.down(1, '#right');
-  await tv.waitForTimeout(400);
-  assert.ok((await world()).speed > 0);
-  const debug = await pad.context.newCDPSession(pad.page);
-  await debug.send('Debugger.enable');
-  await debug.send('Debugger.pause');
-  void pad.page.evaluate(() => 0).catch(() => {});
-  await tv.waitForTimeout(700);
-  assert.equal((await world()).speed, 0);
-  await debug.send('Debugger.resume').catch(() => {});
-  await debug.send('Debugger.disable');
-  await tv.waitForTimeout(300);
-  await pad.up(1);
-  await tv.waitForTimeout(400);
-  step('a silent pad stops Tutu');
-
-  await pad.down(1, '#right');
-  await until(() => window.tutu.x > 1900);
-  await tv.screenshot({ path: 'shots/3-bridge.png' });
-  before = (await world()).x;
+  await visit(pad,3);
+  const before=await tv.evaluate(()=>window.tutu.puzzle.row);
   await pad.context.close();
   const second = await scan();
   assert.notEqual(second, first);
   await tv.screenshot({ path: 'shots/4-rejoin.png' });
-  assert.ok((await world()).x >= before);
+  assert.deepEqual(await tv.evaluate(()=>window.tutu.puzzle.row),before);
   const pad2 = await phone(second, { width: 390, height: 844 });
   await pad2.page.waitForSelector('#cover', { state: 'hidden' });
   step('a lost pad brings a new code and the scene stays put');
@@ -216,54 +177,55 @@ try {
   await pad2.page.waitForSelector('#cover', { state: 'hidden' });
   step('reloading the pad resumes without scanning');
 
-  for (let round = 0; round < 2; round++) {
-    if(round)await visit(pad2,2);
-    const index=await tv.evaluate(()=>window.tutu.hide);
-    const go=async goal=>{
-      for(let attempt=0;attempt<3;attempt++){
-      if(await tv.evaluate(x=>Math.abs(window.tutu.x-x)<310,goal))break;
-      const dir=await tv.evaluate(x=>Math.sign(x-window.tutu.x),goal);
-      if(dir){
-        await pad2.down(1,dir===1?'#right':'#left');
-        await until(([x,d])=>(x-window.tutu.x)*d<130,[goal,dir]);
-        await pad2.up(1);await tv.waitForTimeout(320);
-      }
-      }
-      const position=await tv.evaluate(()=>[window.tutu.paw,window.tutu.x,window.tutu.spot,window.tutu.paths.location,window.tutu.stage]);
-      assert.equal(position[0],'find',JSON.stringify({goal,position}));
-      await tap(pad2,'#paw');
-    };
-    if(!round){
-      await shot('search');
-      await go(index===0?2200:1000);
-      assert.equal(await tv.evaluate(()=>window.tutu.inspected.size),1);
-    }
-    await go([1000,2200,3170][index]);
-    await until(() => window.tutu.stage === 'found' && window.tutu.stageTime > 1.1);
-    if (!round) await tv.screenshot({ path: 'shots/6-reveal.png' });
-    await until(()=>window.tutu.paths.location==='map'&&window.tutu.paths.stars.has('bridge'));
+  async function pick(index){
+    const diff=index-await tv.evaluate(()=>window.tutu.puzzle.cursor);
+    for(let i=0;i<Math.abs(diff);i++)await tap(pad2,diff<0?'#left':'#right');
+    await tap(pad2,'#paw');
   }
-  step('crossing, reveal and replay, twice');
+  await shot('pattern');
+  await pick(await tv.evaluate(()=>(window.tutu.puzzle.answer+1)%3));
+  await until(()=>window.tutu.puzzle.hint);
+  for(let i=0;i<3;i++){
+    await until(n=>window.tutu.puzzle.round===n&&window.tutu.puzzle.ready,i);
+    await pick(await tv.evaluate(()=>window.tutu.puzzle.answer));
+  }
+  await finish(pad2);
+  await visit(pad2,4);
+  const cards=await tv.evaluate(()=>window.tutu.puzzle.cards);
+  await until(()=>window.tutu.puzzle.ready);
+  await pick(0);
+  await pick(cards.findIndex(x=>x!==cards[0]));
+  await until(()=>window.tutu.puzzle.ready);
+  for(const x of new Set(cards)){
+    await until(()=>window.tutu.puzzle.ready);
+    await pick(cards.indexOf(x));
+    await shot('pairs');
+    await pick(cards.lastIndexOf(x));
+  }
+  await finish(pad2);
+  step('patterns and memory with mistakes');
   await visit(pad2,1);
   for(let n=0;n<3;n++){
     await until(n=>window.tutu.tree.ready&&window.tutu.tree.round===n,n);
-    await pad2.page.waitForSelector('#paw.lit');
+    assert.equal(await tv.evaluate(()=>window.tutu.tree.choice),-1);
     if(!n){
       await shot('oak');
-      if(await tv.evaluate(()=>window.tutu.tree.correct))await tap(pad2,'#left');
+      await tap(pad2,await tv.evaluate(()=>window.tutu.tree.target.goal===0)?'#right':'#left');
       await tap(pad2,'#paw');
       await until(()=>window.tutu.tree.hint&&window.tutu.tree.ready);
     }
+    await tap(pad2,"#left");
     const diff=await tv.evaluate(()=>window.tutu.tree.target.goal-window.tutu.tree.choice);
     for(let i=0;i<Math.abs(diff);i++)await tap(pad2,diff<0?'#left':'#right');
     assert.ok(await tv.evaluate(()=>window.tutu.tree.correct));
     await tap(pad2,'#paw');
   }
-  await until(()=>window.tutu.paths.location==='map'&&window.tutu.paths.stars.size===4);
+  await finish(pad2);
+  assert.equal(await tv.evaluate(()=>window.tutu.paths.stars.size),5);
   await shot('stars');
-  step('four paths completed including sneeze and retry');
+  step('five games completed including sneeze and retry');
   await tv.reload();
-  await until(()=>window.tutu?.paths?.stars.size===4);
+  await until(()=>window.tutu?.paths?.stars.size===5);
   await pad2.page.waitForSelector('#cover',{state:'hidden'});
   await visit(pad2,0);
   await tap(pad2,'#home');

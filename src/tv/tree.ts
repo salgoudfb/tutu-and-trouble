@@ -22,7 +22,7 @@ export class Tree {
   get menu() {
     return this.menus[this.round]!;
   }
-  shuffle() {
+  shuffle(previous: readonly string[] = []) {
     function mix<T>(a: T[]) {
       for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -30,15 +30,18 @@ export class Tree {
       }
       return a;
     }
-    this.order = mix([...rounds]).slice(0, 3);
+    this.order = mix(rounds.filter((r) => !previous.includes(letters[r.goal]))).slice(0, 3);
     this.menus = this.order.map(({ goal }) => {
       const other = mix(foods.map((_, i) => i).filter((i) => i !== goal));
       return mix([goal, ...other.slice(0, 2)]);
     });
   }
+  get questions() {
+    return this.order.map((r) => letters[r.goal]);
+  }
   phase: 'trail' | 'intro' | 'listen' | 'choose' | 'feed' | 'done' = 'trail';
   round = 0;
-  choice = 1;
+  choice = -1;
   age = 0;
   time = 0;
   hint = false;
@@ -65,6 +68,7 @@ export class Tree {
     if (this.phase === 'trail') this.enter('intro');
   }
   private ask() {
+    this.choice = -1;
     this.enter('listen');
     return this.target.ask;
   }
@@ -80,11 +84,12 @@ export class Tree {
     if (this.phase === 'listen' && this.age >= this.target.length) {
       this.enter('choose');
       this.repeat = 11;
-      return foods[this.menu[this.choice]!];
+      return;
     }
     if (this.ready) {
-      if (moved) this.choice = Math.max(0, Math.min(2, this.choice + dir));
-      if (press) {
+      if (moved)
+        this.choice = this.choice < 0 ? (dir < 0 ? 0 : 2) : Math.max(0, Math.min(2, this.choice + dir));
+      if (press && !moved && this.choice >= 0) {
         this.enter('feed');
         return;
       }
@@ -98,7 +103,8 @@ export class Tree {
       }
     }
     if (this.phase === 'feed') {
-      if (prev < 0.65 && this.age >= 0.65) return !this.correct ? 'hatschi' : this.round === 2 ? 'satt' : 'lecker';
+      if (prev < 0.65 && this.age >= 0.65)
+        return !this.correct ? 'hatschi' : this.round === 2 ? 'satt' : 'lecker';
       if (this.age >= (this.correct && this.round === 2 ? 3.7 : 2.2)) {
         if (!this.correct) {
           this.hint = true;
@@ -109,7 +115,7 @@ export class Tree {
           return;
         }
         this.round++;
-        this.choice = 1;
+        this.choice = -1;
         this.hint = false;
         return this.ask();
       }

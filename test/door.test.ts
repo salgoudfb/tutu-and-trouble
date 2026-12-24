@@ -24,15 +24,15 @@ test('lone crossbar or missing crossbar cannot finish A', () => {
   for (const b of a.beads) if (!b.part) a.mark(b.x, b.y);
   assert.ok(!a.done);
 });
-test('right from the bridge opens another clearing, left goes back', () => {
+test('the menu exposes both puzzles beside the door', () => {
   const p = new Paths();
   p.choose(0.1, 1, false);
   p.choose(0.1, 0, false);
   p.choose(0.1, 1, false);
-  assert.equal(p.selectedStop, 'door');
-  assert.equal(p.page, 1);
+  assert.equal(p.selectedStop, 'pairs');
+
   p.choose(0.1, -1, false);
-  assert.equal(p.selectedStop, 'bridge');
+  assert.equal(p.selectedStop, 'pattern');
 });
 test('each oak menu has three distinct foods and just one right answer', () => {
   for (let i = 0; i < 150; i++) {

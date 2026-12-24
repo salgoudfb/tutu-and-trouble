@@ -116,9 +116,9 @@ export function glade(
   }
   if (g.ready) {
     for (const d of [-1, 1]) {
-      if (g.choice + d < 0 || g.choice + d > 2) continue;
+      if (g.choice>=0 && (g.choice + d < 0 || g.choice + d > 2)) continue;
       c.save();
-      c.translate(323 + 317 * g.choice + d * (156 + sin(t * 4) * 6), 545);
+      c.translate(323 + 317 * (g.choice<0?1:g.choice) + d * (156 + sin(t * 4) * 6), 545);
       c.scale(d, 1);
       c.beginPath();
       c.moveTo(-9, -17);

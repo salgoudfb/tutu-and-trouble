@@ -27,15 +27,16 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 
 ## 02 • First adventure
 
-- [x] Choose between four activities across two clearings, return home and replay. Save completed paths in the TV browser.
+- [x] Choose between five visible activities. Replay or return home after each one. Save completed paths in the TV browser.
 - [x] Remove food initials and drive the oak mouth from speech. Limit brook audio to the bridge and apple game.
 
 - [x] Collect 1–3 apples per catch to reach a changing total from 5 to 10.
 - [x] Choose from randomised foods for seven German initials. Tested selection, hints, sneeze, recovery and all three bites.
-- [x] Search three hiding spots on the bridge.
+- [x] Retire the bridge hunt from the activity menu. Keep the early prototype available under `?classic`.
 - [x] Trace a letter on the controller to open the door. Desktop users can trace with a mouse.
 - [ ] Complete a footprint pattern.
-- [ ] Bring the baby home and persist the rescue locally.
+- [x] Wait for a direction before naming any food. Rotate all three questions for the next visit.
+- [x] Complete a fruit pattern and play memory with three pairs. Verified all five activities with the QR browser test at 720p.
 - [ ] Playtest without adult instructions and note where the player pauses.
 
 ## 03 • Tablet play

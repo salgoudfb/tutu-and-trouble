@@ -1,3 +1,4 @@
+import {tapMenu} from './clearing.ts';
 import {bindTrace} from '../shared/trace.ts';
 import { Woods, files } from './woods.ts';
 import Phaser from 'phaser';
@@ -22,6 +23,7 @@ export interface SceneOptions {
 }
 
 export class Bridge extends Phaser.Scene {
+  private tapped=false;
   private woods?: Woods;
   private surface?: Phaser.Textures.CanvasTexture;
   readonly world = new World();
@@ -65,7 +67,13 @@ export class Bridge extends Phaser.Scene {
     if (files.every(f => this.textures.exists(f))) {
       this.woods = new Woods(files.map(f => this.textures.get(f).getSourceImage() as HTMLImageElement));
       this.woods.init(this.world);
-      bindTrace(this.game.canvas,()=>this.world.paths?.location==='door'?this.world.trace:undefined,true);
+      const canvas=this.game.canvas;
+      canvas.addEventListener('pointerdown',e=>{
+        if(!e.isPrimary || e.button!==0)return;
+        const b=canvas.getBoundingClientRect();
+        this.tapped=tapMenu(this.world.paths!,1280*(e.clientX-b.left)/b.width,720*(e.clientY-b.top)/b.height);
+      });
+      bindTrace(this.game.canvas,()=>this.world.paths?.location==='door'&&!this.world.paths.finished?this.world.trace:undefined,true);
       this.surface = this.textures.createCanvas('woodland', STAGE.width*this.options.scale,STAGE.height*this.options.scale)!;
       this.add.image(0,0,'woodland').setOrigin(0).setScale(1/this.options.scale);
       this.controls();
@@ -149,7 +157,8 @@ export class Bridge extends Phaser.Scene {
     const { left, right, a, d, space, enter } = this.keys;
     const keyed = Number(right.isDown || d.isDown) - Number(left.isDown || a.isDown);
     const keyPress = [space, enter].filter((key) => Phaser.Input.Keyboard.JustDown(key)).length > 0;
-    const pressed = gate.takePress() || keyPress;
+    const pressed = gate.takePress() || keyPress || this.tapped;
+    this.tapped=false;
     const dir = keyed || gate.direction(performance.now());
     if (this.woods) {
       if(gate.ink){

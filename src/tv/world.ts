@@ -1,3 +1,4 @@
+import type { Puzzle } from './puzzles.ts';
 import { Trace } from '../shared/trace.ts';
 import type { Paths } from './paths.ts';
 import { Tree } from './tree.ts';
@@ -26,7 +27,7 @@ export const TUTU_SCALE = 0.8;
 export const STRIDE_SOURCE_PX = 240;
 export const STRIDE = STRIDE_SOURCE_PX * TUTU_SCALE;
 const SPEED = STRIDE * 1.25;
-const ACCELERATION = SPEED / 0.10;
+const ACCELERATION = SPEED / 0.1;
 
 export const HOP_SECONDS = 0.72;
 export const FADE_SECONDS = 0.6;
@@ -55,14 +56,9 @@ const approach = (value: number, target: number, step: number) =>
   value < target ? Math.min(target, value + step) : Math.max(target, value - step);
 
 export class World {
-  paths?:Paths;
-  hide=2;
-  inspected=new Set<number>();
-  get spot(){
-    if(this.paths?.location!=='bridge')return -1;
-    return [1000,2200,3170].findIndex(x=>Math.abs(x-this.x)<475);
-  }
-  trace=new Trace();
+  paths?: Paths;
+  puzzle?: Puzzle;
+  trace = new Trace();
   tree = new Tree();
   apples = new Apples();
   x: number = WORLD.start;
@@ -81,17 +77,27 @@ export class World {
   tuft = 1;
 
   get paw(): Paw {
-    if(this.paths?.location==='map')return this.paths.travel?'off':'find';
-    if(this.paths?.location==='door')return this.trace.code;
-    if (this.tree.active) return this.tree.ready ? 'find' : 'off';
-    if(this.paths?.location==='bridge'&&this.stage==='hiding')return this.spot>=0&&!this.inspected.has(this.spot)?'find':'off';
+    if (this.paths?.finished) return this.paths.replay ? 'again' : 'find';
+    if (this.puzzle)
+      return this.puzzle.ready &&
+        this.puzzle.cursor !== this.puzzle.first &&
+        !this.puzzle.matched.has(this.puzzle.cursor)
+        ? 'find'
+        : 'off';
+    if (this.paths?.location === 'map') return this.paths.travel ? 'off' : 'find';
+    if (this.paths?.location === 'door') return this.trace.code;
+    if (this.tree.active) return this.tree.ready && this.tree.choice >= 0 ? 'find' : 'off';
     if (this.stage === 'hiding') return this.inReach ? 'find' : 'off';
     return this.stage === 'again' ? 'again' : 'off';
   }
 
-  get inReach() { return WORLD.log - this.x <= WORLD.reach; }
+  get inReach() {
+    return WORLD.log - this.x <= WORLD.reach;
+  }
 
-  get walking() { return this.speed !== 0; }
+  get walking() {
+    return this.speed !== 0;
+  }
 
   /** Advance by elapsed seconds. The result does not depend on the frame rate. */
   update(elapsed: number, direction: number, pressed: boolean, speedFactor = 1) {
@@ -106,18 +112,16 @@ export class World {
 
   private press() {
     const { paw } = this;
-    if(paw==='find'&&this.paths?.location==='bridge'&&this.spot!==this.hide){
-      this.inspected.add(this.spot);
-      this.hop=HOP_SECONDS;
-      return;
-    }
     if (paw === 'find') this.enter('found');
     if (paw === 'again') this.enter('leaving');
     // A press with nothing to find still earns a hop.
     else if (this.hop <= 0) this.hop = HOP_SECONDS;
   }
 
-  private enter(stage: Stage) { this.stage = stage; this.stageTime = 0; }
+  private enter(stage: Stage) {
+    this.stage = stage;
+    this.stageTime = 0;
+  }
 
   private step(dt: number, direction: number, speedFactor: number) {
     this.time += dt;
@@ -126,7 +130,6 @@ export class World {
     if (this.stage === 'found' && this.stageTime >= FOUND_SECONDS) this.enter('again');
     if (this.stage === 'leaving' && this.stageTime >= FADE_SECONDS) return this.restart();
 
-    if(this.paths?.location==='bridge'&&this.stage==='found'){this.speed=0;return;}
     const before = this.speed;
     this.speed = approach(before, direction * SPEED * speedFactor, ACCELERATION * dt * speedFactor);
     if (this.speed) this.facing = this.speed > 0 ? 1 : -1;

@@ -2,7 +2,7 @@ import type { Trace } from '../shared/trace.ts';
 export function door(c: CanvasRenderingContext2D, g: Trace, pics: HTMLImageElement[]) {
   c.save();
   c.scale(c.canvas.width / 1280, c.canvas.height / 720);
-  c.drawImage(pics[13]!, 0, 0, 1280, 720);
+  c.drawImage(pics[10]!, 0, 0, 1280, 720);
   const u = Math.min(1, g.celebration / 1.1);
   if (!u) {
     c.save();
@@ -21,10 +21,10 @@ export function door(c: CanvasRenderingContext2D, g: Trace, pics: HTMLImageEleme
     c.beginPath();
     c.rect(640 - 240 * u, 0, 480 * u, 600);
     c.clip();
-    c.drawImage(pics[11]!, 110, 60, 1060, 546);
+    c.drawImage(pics[8]!, 110, 60, 1060, 546);
     const f = Math.floor(g.time * 8) % 32;
     c.drawImage(
-      pics[4]!,
+      pics[2]!,
       (f % 4) * 512,
       Math.floor(f / 4) * 512,
       512,

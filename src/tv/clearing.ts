@@ -1,184 +1,296 @@
 import { stops, type Paths } from './paths.ts';
+import type { Puzzle } from './puzzles.ts';
+type C = CanvasRenderingContext2D;
+type Pics = HTMLImageElement[];
+type Paw = (c: C, x: number, y: number, r: number, color: string) => void;
 const { sin, cos, PI } = Math;
-// Follow the turns of each illustrated path from the same foreground clearing.
-const routes = [
-  [
-    [640, 610],
-    [553, 536],
-    [440, 449],
-    [351, 408],
-    [236, 365],
-    [205, 306],
-  ],
-  [
-    [640, 610],
-    [601, 512],
-    [579, 439],
-    [597, 378],
-    [634, 312],
-    [632, 276],
-  ],
-  [
-    [640, 610],
-    [724, 530],
-    [792, 455],
-    [869, 419],
-    [904, 355],
-    [973, 310],
-  ],
-];
-export function clearing(
-  c: CanvasRenderingContext2D,
-  p: Paths,
-  pics: HTMLImageElement[],
-  paw: (c: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) => void,
-) {
+function rounded(c: C, x: number, y: number, w: number, h: number, r: number) {
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+function disc(c: C, x: number, y: number, r: number, color: string) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.arc(x, y, r, 0, 7);
+  c.fill();
+}
+function star(c: C, x: number, y: number, r: number) {
+  c.beginPath();
+  for (let j = 0; j < 10; j++) {
+    const s = j % 2 ? r * 0.52 : r;
+    c.lineTo(x + sin((j * PI) / 5) * s, y - cos((j * PI) / 5) * s);
+  }
+  c.closePath();
+  c.lineJoin = 'round';
+  c.lineWidth = 5;
+  c.strokeStyle = '#fff7bd';
+  c.stroke();
+  c.fillStyle = '#ffbb28';
+  c.fill();
+}
+function background(c: C, pics: Pics, t: number, night = false) {
   c.save();
   c.scale(c.canvas.width / 1280, c.canvas.height / 720);
-  c.drawImage(pics[p.page === 1 ? 13 : 11]!, 0, 0, 1280, 720);
-  const t = p.time,
-    u = p.travel;
-  function circle(x: number, y: number, r: number, color: string) {
-    c.fillStyle = color;
-    c.beginPath();
-    c.arc(x, y, r, 0, PI * 2);
-    c.fill();
+  c.drawImage(pics[night ? 10 : 8]!, 0, 0, 1280, 720);
+  c.fillStyle = night ? '#12214155' : '#10292e36';
+  c.fillRect(0, 0, 1280, 720);
+  for (let i = 0; i < 50; i++)
+    disc(
+      c,
+      (i * 179 + 13 * sin(i + t)) % 1280,
+      690 - ((i * 87 + t * 10) % 660),
+      2 + 1.5 * sin(t + i),
+      '#fffbb0bd',
+    );
+}
+function fruit(c: C, p: Pics, i: number, x: number, y: number, s: number) {
+  if (i === 3) c.drawImage(p[5]!, 385, 0, 490, 530, x - s / 2, y - s / 2, s, s);
+  else {
+    const sheet = p[i < 3 ? 7 : 11]!,
+      w = sheet.width / 3;
+    c.drawImage(sheet, (i < 3 ? i : i - 4) * w, 0, w, sheet.height, x - s / 2, y - s / 2, s, s);
   }
-  function point(q: number) {
-    const route = routes[p.slot]!,
-      k = Math.min(4, Math.floor(q * 5)),
-      f = q * 5 - k;
-    return [0, 1].map((i) => route[k]![i]! * (1 - f) + route[k + 1]![i]! * f) as [number, number];
-  }
-  for (let i = 0; i < 36; i++)
-    circle((i * 179 + 13 * sin(i + t)) % 1280, 650 - ((i * 87 + t * 10) % 650), 1.8 + sin(t + i), '#fffbb0bd');
-  for (let i = 1; i <= 13; i++) {
-    const [x, y] = point(i / 14);
-    c.save();
-    c.translate(x, y);
-    c.rotate((p.slot - 1) * 0.86);
-    c.shadowBlur = 9;
-    c.shadowColor = '#ea8d16';
-    paw(c, i % 2 ? 7 : -7, 0, 10 + 3 * sin(i - t * 6), '#fff7bd');
-    c.restore();
-  }
-  for (let n = 0; n < p.size; n++) {
-    const i = p.size === 1 ? 1 : n;
-    const stop = p.visible[n]!;
-    const [x, y] = routes[i]![5]!;
-    const active = i === p.slot;
-    c.save();
-    c.translate(x!, y! - 47 + (active ? sin(t * 4) * 5 : 0));
-    const s = active ? 1.12 : 0.87;
-    c.scale(s, s);
-    c.shadowColor = active ? '#fff39c' : '#341404aa';
-    c.shadowBlur = active ? 24 : 9;
-    c.shadowOffsetY = 6;
-    circle(0, 0, 74, active ? '#ffeb91' : '#633314');
-    c.shadowColor = 'transparent';
-    circle(0, 0, 69, active ? '#fffbe0' : '#edb863');
-    circle(0, 0, 64, active ? '#167972' : '#194344');
-    c.save();
-    c.beginPath();
-    c.arc(0, 0, 60, 0, 7);
-    c.clip();
-    if (stop === 'apples') c.drawImage(pics[8]!, 385, 0, 490, 530, -49, -54, 98, 106);
-    if (stop === 'tree') c.drawImage(pics[12]!, 469, 0, 738, 738, -66, -61, 132, 132);
-    if (stop === 'door') {
-      c.fillStyle = '#ffed93';
-      c.font = 'bold 88px Georgia, serif';
-      c.textAlign = 'center';
-      c.fillText('A', 0, 30);
-    }
-    if (stop === 'bridge') c.drawImage(pics[2]!, -59, -57, 118, 118);
-    c.restore();
-    if (p.stars.has(stop)) {
-      c.save();
-      c.translate(-51, -51);
-      circle(0, 0, 30, '#104338');
-      c.beginPath();
-      for (let j = 0; j < 10; j++) {
-        const r = j % 2 ? 13 : 25;
-        c.lineTo(sin((j * PI) / 5) * r, -cos((j * PI) / 5) * r);
-      }
-      c.closePath();
-      c.lineJoin = 'round';
-      c.lineWidth = 3;
-      c.strokeStyle = '#fff3b7';
-      c.stroke();
-      c.fillStyle = '#ffbf26';
-      c.fill();
-      c.restore();
-    }
-    if (active && !u) {
-      circle(48, 49, 32, '#fff6d0');
-      circle(48, 49, 28, '#eb5381');
-      paw(c, 48, 49, 25 + sin(t * 5) * 2, 'white');
-    }
-    c.restore();
-  }
-  const [x, y] = p.slide ? [640 - p.slide * 740, 610] : point(u * 0.94);
+}
+function medal(c: C, x: number, y: number, r: number, lit: boolean, color = '#fff0c4') {
+  c.save();
+  c.shadowColor = lit ? '#fff092' : '#230e07aa';
+  c.shadowBlur = lit ? 28 : 10;
+  c.shadowOffsetY = 6;
+  disc(c, x, y, r + 3, '#6e391c');
+  c.restore();
+  disc(c, x, y, r, lit ? '#fff7bd' : '#efb966');
+  disc(c, x, y, r - 5, lit ? '#ffbf35' : '#95502a');
+  disc(c, x, y, r - 9, color);
+}
+function pawBadge(c: C, x: number, y: number, paw: Paw, t: number) {
+  disc(c, x, y, 32, '#fff6d0');
+  disc(c, x, y, 28, '#eb5381');
+  paw(c, x, y, 25 + sin(t * 5) * 2, 'white');
+}
+function arrow(c: C, x: number, y: number, d: number) {
   c.save();
   c.translate(x, y);
-  c.scale((p.slide ? Math.sign(p.slide) : p.slot === 0 ? -1 : 1) * (1 - u * 0.48), 1 - u * 0.48);
-  c.fillStyle = '#39130c55';
+  c.scale(d, 1);
   c.beginPath();
-  c.ellipse(0, 1, 62, 12, 0, 0, 7);
+  c.moveTo(-8, -16);
+  c.lineTo(9, 0);
+  c.lineTo(-8, 16);
+  c.lineJoin = c.lineCap = 'round';
+  c.lineWidth = 18;
+  c.strokeStyle = '#103a3d';
+  c.stroke();
+  c.lineWidth = 9;
+  c.strokeStyle = '#ffe19a';
+  c.stroke();
+  c.restore();
+}
+function title(c: C, s: string, x: number, y: number, size: number) {
+  c.textAlign = 'center';
+  c.font = 'bold ' + size + 'px Georgia,serif';
+  c.fillStyle = '#fff6d0';
+  c.shadowColor = '#172520';
+  c.shadowBlur = 8;
+  c.shadowOffsetY = 3;
+  c.fillText(s, x, y);
+  c.shadowColor = 'transparent';
+}
+function icon(c: C, p: Pics, i: number) {
+  const stop = stops[i];
+  if (stop === 'tree') c.drawImage(p[9]!, 469, 0, 738, 738, -94, -89, 188, 188);
+  if (stop === 'apples') {
+    fruit(c, p, 3, 0, -12, 134);
+    title(c, '123', 0, 65, 41);
+  }
+  if (stop === 'door') {
+    title(c, 'A', -6, 32, 115);
+    for (let j = 0; j < 8; j++) disc(c, 14 + j * 6, 39 - j * 10, 4, '#ffe579');
+    star(c, 58, -39, 12);
+  }
+  if (stop === 'pattern') {
+    fruit(c, p, 4, -42, -23, 60);
+    fruit(c, p, 6, 0, -23, 60);
+    fruit(c, p, 4, 42, -23, 60);
+    title(c, '?', 0, 57, 56);
+  }
+  if (stop === 'pairs') {
+    for (const d of [-1, 1]) {
+      c.save();
+      c.translate(31 * d, 0);
+      c.rotate(0.19 * d);
+      c.fillStyle = '#fff1bd';
+      c.beginPath();
+      rounded(c, -29, -43, 58, 86, 10);
+      c.fill();
+      fruit(c, p, 5, 0, 0, 53);
+      c.restore();
+    }
+  }
+}
+const spacing = 232;
+function firstVisible(p: Paths) {
+  return Math.max(0, Math.min(p.selected - 2, stops.length - 5));
+}
+export function tapMenu(p: Paths, x: number, y: number) {
+  if (p.finished) {
+    if (Math.hypot(Math.abs(x - 640) - 157, y - 367) > 120) return false;
+    p.replay = x < 640;
+    return true;
+  }
+  if (p.location !== 'map' || p.travel) return false;
+  const n = Math.round((x - 640) / spacing + 2);
+  if (n < 0 || n >= 5 || Math.hypot(x - 640 - (n - 2) * spacing, y - 228) > 112) return false;
+  p.selected = firstVisible(p) + n;
+  return true;
+}
+export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
+  const t = p.time,
+    u = p.travel;
+  background(c, pics, t);
+  if (p.finished) {
+    c.fillStyle = '#06282a70';
+    c.fillRect(0, 0, 1280, 720);
+    star(c, 640, 127, 73 + 4 * sin(4 * t));
+    for (const d of [-1, 1]) {
+      const x = 640 + d * 157,
+        y = 367,
+        lit = p.replay === d < 0;
+      medal(c, x, y, lit ? 112 : 91, lit, lit ? '#137a70' : '#174447');
+      c.save();
+      c.translate(x, y);
+      c.scale(lit ? 1 : 0.8, lit ? 1 : 0.8);
+      c.strokeStyle = c.fillStyle = '#fff1bd';
+      c.lineCap = c.lineJoin = 'round';
+      c.lineWidth = 14;
+      if (d < 0) {
+        c.stroke(new Path2D('M43 -21 A48 48 0 1 0 48 6 M45 -55 V-20 H10'));
+      } else c.fill(new Path2D('M-65 -3 L0 -60 L65 -3 H49 V48 H14 V10 H-14 V48 H-49 V-3Z'));
+      c.restore();
+      if (lit) pawBadge(c, x + 76, y + 72, paw, t);
+      title(c, d < 0 ? 'Nochmal' : 'Zurück', x, 545, 40);
+      if (!lit) arrow(c, 640, 367, d);
+    }
+    c.restore();
+    return;
+  }
+  const start = firstVisible(p);
+  const xAt = (i: number) => 640 + (i - start - (Math.min(5, stops.length) - 1) / 2) * spacing;
+  for (let i = start; i < Math.min(stops.length, start + 5); i++) {
+    const active = i === p.selected,
+      x = xAt(i),
+      y = 228 + (active ? sin(t * 4) * 4 : 0),
+      r = active ? 108 : 87;
+    c.save();
+    c.translate(x, y);
+    medal(c, 0, 0, r, active, active ? '#0c7973' : '#18474a');
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, r - 9, 0, 7);
+    c.clip();
+    c.scale((r - 9) / 85, (r - 9) / 85);
+    icon(c, pics, i);
+    c.restore();
+    if (p.stars.has(stops[i]!)) {
+      disc(c, -r * 0.68, -r * 0.68, 30, '#124244');
+      star(c, -r * 0.68, -r * 0.68, 24);
+    }
+    if (active && !u) pawBadge(c, 74, 72, paw, t);
+    c.restore();
+  }
+  const x = xAt(p.position),
+    y = 628 - 235 * u;
+  if (!u)
+    for (const d of [-1, 1]) if (stops[p.selected + d]) arrow(c, x + d * (119 + sin(t * 4) * 6), 525, d);
+  c.save();
+  c.translate(x, y);
+  const moving = p.position !== p.selected;
+  const frame = moving || u ? Math.floor(t * 24) % 13 : Math.floor(t * 8) % 32;
+  c.scale((p.position > p.selected || (!moving && p.selected > 2) ? -1 : 1) * (1 - u * 0.55), 1 - u * 0.55);
+  c.fillStyle = '#30120c66';
+  c.beginPath();
+  c.ellipse(0, 0, 65, 12, 0, 0, 7);
   c.fill();
-  const frame = p.slide
-    ? Math.floor(Math.abs(p.slide) * 25) % 15
-    : u
-      ? Math.floor(u * 26) % 13
-      : Math.floor(t * 8) % 32;
   c.drawImage(
-    pics[p.slide ? 5 : u ? 3 : 4]!,
+    pics[moving ? 3 : u ? 1 : 2]!,
     (frame % 4) * 512,
     Math.floor(frame / 4) * 512,
     512,
     512,
-    -120,
-    -217,
-    240,
-    240,
+    -140,
+    -253,
+    280,
+    280,
   );
   c.restore();
-  if (!u)
-    for (const d of [-1, 1]) {
-      if (p.selected + d < 0 || p.selected + d >= stops.length) continue;
-      c.save();
-      c.translate(640 + d * (149 + sin(t * 4) * 5), 564);
-      c.scale(d, 1);
-      if (Math.floor((p.selected + d) / 3) !== p.page) {
-        circle(0, 0, 42 + 3 * sin(t * 4), '#ffdf86');
-        c.save();
-        c.translate(66, 0);
-        c.scale(d, 1);
-        c.fillStyle = '#fff5cf';
-        c.font = 'bold 42px Georgia,serif';
-        c.textAlign = 'center';
-        circle(0, 0, 28, '#175454');
-        c.fillStyle = '#ffe898';
-        if (d > 0) c.fillText('A', 0, 14); else paw(c,0,0,23,'#ffe898');
-        c.restore();
-      }
-      circle(0, 0, 35, '#193d3bdb');
-      c.beginPath();
-      c.moveTo(-7, -16);
-      c.lineTo(10, 0);
-      c.lineTo(-7, 16);
-      c.lineWidth = 10;
-      c.strokeStyle = '#ffdf86';
-      c.lineJoin = c.lineCap = 'round';
-      c.stroke();
-      c.restore();
-    }
-  const pages = Math.ceil(stops.length / 3);
-  for (let j = 0; j < pages; j++)
-    circle(640 + (j - (pages - 1) / 2) * 28, 667, j === p.page ? 10 : 7, j === p.page ? '#ffeb98' : '#144844');
   if (u > 0.75) {
     c.globalAlpha = (u - 0.75) * 4;
-    c.fillStyle = '#242215';
+    c.fillStyle = '#102323';
     c.fillRect(0, 0, 1280, 720);
+  }
+  c.restore();
+}
+export function playBoard(c: C, q: Puzzle, p: Pics, paw: Paw) {
+  const pairs = q.kind === 'pairs',
+    t = q.time;
+  background(c, p, t, pairs);
+  const correct = q.wait && q.cursor === q.answer;
+  for (let i = 0; i < 3; i++) {
+    const x = 550 + i * 90;
+    disc(c, x, 82, 30, '#153f3d');
+    star(c, x, 82, i < (pairs ? q.matched.size / 2 : q.round + Number(!!correct)) ? 24 : 8);
+  }
+  if (!pairs) {
+    for (let i = 0; i < 6; i++) {
+      const x = 190 + i * 180;
+      medal(c, x, 245, 80, i === 5, i === 5 && !correct ? '#176359' : '#fff4d0');
+      if (i !== 5 || correct) fruit(c, p, q.row[i]!, x, 245, 112);
+      else title(c, '?', x, 271, 80);
+    }
+  }
+  if (q.preview) {
+    c.fillStyle = '#ffe599';
+    c.fillRect(180, 515, 920 * (1 - t / 3), 8);
+  }
+  q.cards.forEach((value, i) => {
+    const lit = q.cursor === i && !q.preview,
+      matched = q.matched.has(i);
+    const x = 640 + (i - (q.cards.length - 1) / 2) * (pairs ? 198 : 292),
+      y = (pairs ? 338 : 517) - (lit ? 12 : 0);
+    const face = !pairs || q.preview || q.first === i || q.second === i || matched;
+    const hint = q.hint && i === q.answer,
+      r = pairs ? 86 : 100;
+    c.save();
+    c.translate(x, y);
+    if (lit && q.wait && !pairs && !correct) c.translate(8 * sin(q.wait * 32), 0);
+    if (pairs) {
+      c.fillStyle = lit ? '#fffab9' : '#ac673a';
+      c.beginPath();
+      rounded(c, -91, -123, 182, 246, 25);
+      c.fill();
+      c.fillStyle = matched ? '#87d197' : lit ? '#ffbe40' : '#edb75c';
+      c.beginPath();
+      rounded(c, -86, -118, 172, 236, 21);
+      c.fill();
+      c.fillStyle = face ? '#fff3cf' : lit ? '#177f7c' : '#153c50';
+      c.beginPath();
+      rounded(c, -81, -113, 162, 226, 18);
+      c.fill();
+      if (!face) {
+        star(c, 0, 0, 37);
+        for (const d of [-1, 1]) disc(c, 0, d * 80, 6, '#efca78');
+      }
+    } else medal(c, 0, 0, r, lit || hint);
+    if (face) fruit(c, p, value, 0, 0, pairs ? 142 : 148);
+    if (matched || hint) star(c, -58, -86, 21);
+    if (lit && q.ready && !matched && q.first !== i) pawBadge(c, r - 24, pairs ? -100 : -75, paw, t);
+    c.restore();
+  });
+  if (!q.preview) {
+    if (q.cursor > 0) arrow(c, pairs ? 42 : 145, pairs ? 340 : 517, -1);
+    if (q.cursor < q.cards.length - 1) arrow(c, pairs ? 1238 : 1135, pairs ? 340 : 517, 1);
   }
   c.restore();
 }

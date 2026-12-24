@@ -1,0 +1,32 @@
+{
+  "name": "tutu-and-trouble",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node dist/server.cjs",
+    "dev": "npm run build && npm start",
+    "types": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "check": "npm run types && npm test && npm run build",
+    "check:assets": "node tools/check-assets.ts",
+    "e2e": "npm run build && node tools/e2e.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0",
+    "qrcode": "1.5.4",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/qrcode": "1.5.6",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "jsqr": "1.4.0",
+    "typescript": "7.1.2"
+  }
+}

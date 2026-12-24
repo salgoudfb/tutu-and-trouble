@@ -1,0 +1,124 @@
+import { CLOSE, parseJson, type Paw, REPEAT_MS, type ToPad } from '../shared/protocol.ts';
+import { type Control, Held } from './held.ts';
+
+const KEY = 'tutu-pad';
+const CONTROLS: Control[] = ['left', 'right', 'paw'];
+const buttons = Object.fromEntries(CONTROLS.map((c) => [c, document.getElementById(c)!])) as Record<Control, HTMLElement>;
+const cover = document.getElementById('cover')!;
+const held = new Held();
+
+// Take the token out of the address straight away: it works once, and a reload should resume instead.
+let token = location.hash.slice(1);
+if (token) history.replaceState(null, '', '/pad');
+
+let ws: WebSocket | undefined;
+let joined = false;
+let seq = 0;
+let sent = '';
+let delay = 300;
+let ended = false;
+
+function show(what: 'wait' | 'scan' | undefined) {
+  cover.hidden = !what;
+  if (what) { cover.dataset.show = what; held.clear(); refresh(); }
+}
+
+/** Sends at once when something changed, so a quick tap is never lost between repeats. */
+function send(repeat = false) {
+  const { x, act } = held;
+  const state = `${x}${act}`;
+  if (!joined || ws?.readyState !== WebSocket.OPEN || (!repeat && state === sent)) return;
+  if (repeat && ws.bufferedAmount > 1_000) return;
+  sent = state;
+  ws.send(JSON.stringify({ seq: seq++, x, act }));
+}
+
+function refresh() {
+  for (const c of CONTROLS) buttons[c].classList.toggle('down', held.has(c));
+  send();
+}
+
+setInterval(() => { if (held.x || held.act) send(true); }, REPEAT_MS);
+
+function connect() {
+  const key = sessionStorage.getItem(KEY);
+  if (!token && !key) return show('scan');
+  const socket = (ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`));
+  socket.onopen = () => socket.send(JSON.stringify(token ? { t: 'join', token } : { t: 'resume', key }));
+  socket.onmessage = (event) => {
+    const m = parseJson(event.data) as ToPad;
+    if (m.t === 'joined') {
+      sessionStorage.setItem(KEY, m.key);
+      token = '';
+      joined = true;
+      seq = 0;
+      sent = '';
+      delay = 300;
+      send();
+    }
+    if (m.t === 'paw') light(m.paw);
+    if (m.t === 'tv') show(m.on ? undefined : 'wait');
+  };
+  socket.onclose = ({ code }) => {
+    joined = false;
+    if (code === CLOSE.scanAgain || code === CLOSE.replaced) {
+      ended = true;
+      sessionStorage.removeItem(KEY);
+      return show('scan');
+    }
+    show('wait');
+    setTimeout(connect, delay);
+    delay = Math.min(delay * 2, 3_000);
+  };
+}
+
+function light(paw: Paw) {
+  buttons.paw.classList.toggle('lit', paw !== 'off');
+  buttons.paw.classList.toggle('again', paw === 'again');
+}
+
+const at = (e: PointerEvent): Control | undefined => {
+  const target = document.elementFromPoint(e.clientX, e.clientY);
+  return CONTROLS.find((c) => buttons[c].contains(target));
+};
+
+addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const control = at(e);
+  if (control) { held.press(e.pointerId, control); refresh(); }
+});
+addEventListener('pointermove', (e) => { held.slide(e.pointerId, at(e)); refresh(); });
+for (const type of ['pointerup', 'pointercancel'] as const) {
+  addEventListener(type, (e) => { held.release(e.pointerId); refresh(); });
+}
+
+const letGo = () => { held.clear(); refresh(); };
+addEventListener('blur', letGo);
+addEventListener('pagehide', letGo);
+document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+for (const type of ['contextmenu', 'gesturestart', 'dblclick', 'selectstart']) addEventListener(type, (e) => e.preventDefault());
+document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+// Desktop testing: arrows and space, as extra fingers.
+const KEYS: Record<string, Control> = { ArrowLeft: 'left', ArrowRight: 'right', Space: 'paw' };
+const finger = (c: Control) => -10 - CONTROLS.indexOf(c);
+addEventListener('keydown', (e) => {
+  const control = KEYS[e.code];
+  if (!control) return;
+  e.preventDefault();
+  if (!e.repeat) { held.press(finger(control), control); refresh(); }
+});
+addEventListener('keyup', (e) => {
+  const control = KEYS[e.code];
+  if (control) { held.release(finger(control)); refresh(); }
+});
+
+// Scanning again in the same tab only changes the hash, which does not reload the page.
+addEventListener('hashchange', () => {
+  if (!location.hash) return;
+  token = location.hash.slice(1);
+  history.replaceState(null, '', '/pad');
+  if (ended) { ended = false; show('wait'); connect(); } else ws?.close();
+});
+
+connect();

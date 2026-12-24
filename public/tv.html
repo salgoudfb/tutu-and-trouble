@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutu &amp; Trouble</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --u: min(1vw, 1.7778vh); }
+  html, body { margin: 0; height: 100%; background: #2b2440; overflow: hidden; }
+  #stage { height: 100%; }
+  [hidden] { display: none !important; }
+  /* Sized from the 16:9 stage, so it stays put when the window is letterboxed. */
+  #join {
+    position: fixed; top: calc(50vh - 25 * var(--u)); right: calc(50vw - 46.5 * var(--u));
+    box-sizing: border-box; padding: calc(1 * var(--u)); border-radius: calc(2 * var(--u)); background: #fff;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  #code { width: calc(23 * var(--u)); height: calc(23 * var(--u)); }
+  #join svg { width: calc(9 * var(--u)); height: calc(5 * var(--u)); }
+  #stats { position: fixed; left: 0; bottom: 0; margin: 0; padding: 8px 14px; background: rgba(0,0,0,.75); color: #fff; font: 16px/1.5 monospace; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="join" hidden>
+  <img id="code" alt="Scan with a phone or tablet to play">
+  <svg viewBox="0 0 90 50" fill="none" stroke="#2b2440" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="34" y="4" width="24" height="42" rx="5"/><path d="M43 39h6M20 32V18M14 24l6-6 6 6M72 32V18M66 24l6-6 6 6"/>
+  </svg>
+</div>
+<pre id="stats" hidden></pre>
+<script src="/tv.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+/**
+ * Plays the encounter in two real browsers: a 1920 x 1080 TV and a touch phone that reads the QR code from a TV screenshot.
+ * Needs Playwright with Chromium installed on the machine. Screenshots go to shots/.
+ */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const jsQR = require('jsqr');
+const PORT = 8791;
+const base = `http://127.0.0.1:${PORT}`;
+mkdirSync('shots', { recursive: true });
+
+const server = spawn('node', ['dist/server.cjs'], { env: { ...process.env, PORT: String(PORT), PUBLIC_ORIGIN: base }, stdio: ['ignore', 'pipe', 'inherit'] });
+let logs = '';
+server.stdout.on('data', (d) => { logs += d; });
+const browser = await chromium.launch();
+const errors = [];
+const watch = (page, name) => {
+  page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
+};
+const step = (text) => console.log(`ok  ${text}`);
+
+try {
+  for (let i = 0; i < 50 && !logs; i++) await new Promise((r) => setTimeout(r, 100));
+  const res = process.argv.includes('--720') ? '&res=720' : '';
+  const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const tv = await tvContext.newPage();
+  watch(tv, 'tv');
+  await tv.goto(`${base}/tv?stats${res}`);
+  const world = () => tv.evaluate(() => ({ ...window.tutu, paw: window.tutu.paw }));
+  const until = (fn, arg) => tv.waitForFunction(fn, arg, { timeout: 60_000 });
+
+  const scan = async () => {
+    await tv.waitForSelector('#join:not([hidden])');
+    await tv.waitForTimeout(300);
+    const shot = (await tv.screenshot()).toString('base64');
+    const image = await tv.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d');
+      c.drawImage(img, 0, 0);
+      return { w: img.width, h: img.height, d: Array.from(c.getImageData(0, 0, img.width, img.height).data) };
+    }, shot);
+    const found = jsQR(new Uint8ClampedArray(image.d), image.w, image.h);
+    assert.ok(found, 'QR code readable from the TV screenshot');
+    return found.data;
+  };
+
+  const phone = async (url, viewport = { width: 844, height: 390 }) => {
+    const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    watch(page, 'pad');
+    await page.goto(url);
+    const cdp = await context.newCDPSession(page);
+    const points = new Map();
+    const touch = async (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...points].map(([id, p]) => ({ id, ...p })) });
+    const centre = async (sel) => { const b = await page.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+    return {
+      page, context,
+      down: async (id, sel) => { points.set(id, await centre(sel)); await touch('touchStart'); },
+      move: async (id, sel) => { points.set(id, await centre(sel)); await touch('touchMove'); },
+      up: async (id) => { points.delete(id); await touch('touchEnd'); },
+      cancel: async () => { points.clear(); await touch('touchCancel'); },
+    };
+  };
+
+  const first = await scan();
+  assert.ok(first.startsWith(`${base}/pad#`));
+  await tv.waitForTimeout(700);
+  await tv.screenshot({ path: 'shots/1-join.png' });
+  const pad = await phone(first);
+  await pad.page.waitForSelector('#cover', { state: 'hidden' });
+  await tv.waitForSelector('#join', { state: 'hidden' });
+  assert.equal(new URL(pad.page.url()).hash, '');
+  step('phone pairs from the QR code on the TV');
+
+  const late = await phone(first);
+  await late.page.waitForSelector('#cover[data-show=scan]');
+  await late.page.screenshot({ path: 'shots/pad-scan-again.png' });
+  await late.context.close();
+  step('the same code does not work twice');
+
+  let before = (await world()).x;
+  await pad.down(1, '#right');
+  await tv.waitForTimeout(900);
+  assert.ok((await world()).x > before + 80);
+  await tv.screenshot({ path: 'shots/2-walk.png' });
+  await pad.move(1, '#left');
+  await tv.waitForTimeout(500);
+  assert.equal((await world()).facing, -1);
+  await pad.down(2, '#right');
+  await tv.waitForTimeout(400);
+  assert.equal((await world()).facing, 1);
+  await pad.down(3, '#paw');
+  await until(() => window.tutu.hop > 0 && window.tutu.speed > 0);
+  await pad.cancel();
+  await tv.waitForTimeout(400);
+  assert.equal((await world()).speed, 0);
+  step('hold, slide, reverse, two fingers with the paw, and cancelled touches');
+
+  await pad.down(1, '#right');
+  await tv.waitForTimeout(300);
+  await pad.page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await tv.waitForTimeout(400);
+  assert.equal((await world()).speed, 0);
+  await pad.up(1);
+  step('losing focus stops Tutu');
+
+  // Freeze the page mid-press: no release is sent, so only the TV's own timeout can stop her.
+  await pad.down(1, '#right');
+  await tv.waitForTimeout(400);
+  assert.ok((await world()).speed > 0);
+  const debug = await pad.context.newCDPSession(pad.page);
+  await debug.send('Debugger.enable');
+  await debug.send('Debugger.pause');
+  void pad.page.evaluate(() => 0).catch(() => {});
+  await tv.waitForTimeout(700);
+  assert.equal((await world()).speed, 0);
+  await debug.send('Debugger.resume').catch(() => {});
+  await debug.send('Debugger.disable');
+  await tv.waitForTimeout(300);
+  await pad.up(1);
+  await tv.waitForTimeout(400);
+  step('a silent pad stops Tutu');
+
+  await pad.down(1, '#right');
+  await until(() => window.tutu.x > 1900);
+  await tv.screenshot({ path: 'shots/3-bridge.png' });
+  before = (await world()).x;
+  await pad.context.close();
+  const second = await scan();
+  assert.notEqual(second, first);
+  await tv.screenshot({ path: 'shots/4-rejoin.png' });
+  assert.ok((await world()).x >= before);
+  const pad2 = await phone(second, { width: 390, height: 844 });
+  await pad2.page.waitForSelector('#cover', { state: 'hidden' });
+  step('a lost pad brings a new code and the scene stays put');
+
+  await pad2.page.reload();
+  await pad2.page.waitForSelector('#cover', { state: 'hidden' });
+  step('reloading the pad resumes without scanning');
+
+  for (let round = 0; round < 2; round++) {
+    await pad2.down(1, '#right');
+    await until(() => window.tutu.paw === 'find');
+    await pad2.up(1);
+    await pad2.page.waitForSelector('#paw.lit:not(.again)');
+    await tv.waitForTimeout(300);
+    if (!round) {
+      await tv.screenshot({ path: 'shots/5-found-log.png' });
+      await pad2.page.screenshot({ path: 'shots/pad-paw-lit.png' });
+    }
+    await pad2.down(2, '#paw');
+    await pad2.up(2);
+    await until(() => window.tutu.stage === 'found' && window.tutu.stageTime > 1.1);
+    if (!round) await tv.screenshot({ path: 'shots/6-reveal.png' });
+    await pad2.page.waitForSelector('#paw.lit.again');
+    if (!round) await tv.screenshot({ path: 'shots/7-again.png' });
+    await pad2.down(2, '#paw');
+    await pad2.up(2);
+    await until(() => window.tutu.stage === 'hiding' && window.tutu.x < 500);
+  }
+  step('crossing, reveal and replay, twice');
+
+  await tv.reload();
+  await until(() => window.tutu);
+  await tv.waitForTimeout(500);
+  assert.ok(await tv.locator('#join').isHidden());
+  await pad2.down(1, '#right');
+  await until(() => window.tutu.x > 500);
+  await pad2.up(1);
+  step('reloading the TV keeps the pad');
+
+  await tv.keyboard.down('ArrowLeft');
+  await tv.waitForTimeout(500);
+  assert.equal((await world()).facing, -1);
+  await tv.keyboard.up('ArrowLeft');
+  step('desktop arrows work on the TV page');
+
+  await tv.setViewportSize({ width: 1000, height: 900 });
+  await pad2.context.close();
+  await tv.waitForSelector('#join:not([hidden])');
+  await tv.waitForTimeout(400);
+  await tv.screenshot({ path: 'shots/8-letterbox.png' });
+  const token = (u) => u.split('#')[1];
+  assert.ok(!logs.includes(token(first)) && !logs.includes(token(second)));
+  step('no token in the server log');
+  assert.deepEqual(errors, []);
+  step('no page errors');
+  console.log(await tv.locator('#stats').textContent());
+} catch (error) {
+  console.error(logs, errors);
+  throw error;
+} finally {
+  await browser.close();
+  server.kill();
+}

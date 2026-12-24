@@ -1,6 +1,6 @@
 # First playable • Crossing the bridge
 
-Build one 30-second encounter from the latest main. Keep the prototype runnable without any private assets. Use clear placeholders until the art arrives. Document install, run, test and LAN setup commands in the README. Update [the board](../PROGRESS.md) with each verified change.
+Build one 30-second encounter from the latest main. Keep the prototype runnable without any private assets. Use clear placeholders until the art arrives. Document install, run, test and LAN setup commands in the README. Update [the board](../PROGRESS.md) with each verified change. Current sizes and open questions for art are in the [asset specification](assets.md).
 
 ## Coding brief
 

@@ -1,4 +1,4 @@
-export const stops = ['apples', 'tree', 'door', 'pattern', 'pairs'] as const;
+export const stops = ['apples', 'tree', 'door', 'pattern', 'pairs', 'butterfly'] as const;
 type Stop = (typeof stops)[number] | 'cake';
 export const progressKey = 'tutu.woods.stars.v1';
 export class Paths {

@@ -1,3 +1,4 @@
+import { butterfly, Wings } from '../shared/wings.ts';
 import { tutu } from './tutu.ts';
 import { stops, type Paths } from './paths.ts';
 import type { Puzzle } from './puzzles.ts';
@@ -99,6 +100,10 @@ export function title(c: C, s: string, x: number, y: number, size: number) {
   c.fillText(s, x, y);
   c.shadowColor = 'transparent';
 }
+const sample = new Wings();
+for (let j = 0; j < 80; j++)
+  for (let i = 0; i < 48; i++)
+    sample.pixels[j * 48 + i] = [2, 1, 7, 6, 5][Math.floor(Math.hypot(i - 34, j - 12) / 9) % 5]!;
 function icon(c: C, p: Pics, i: number) {
   const stop = stops[i];
   if (stop === 'tree') c.drawImage(p[9]!, 469, 0, 738, 738, -94, -89, 188, 188);
@@ -117,6 +122,12 @@ function icon(c: C, p: Pics, i: number) {
     fruit(c, p, 4, 42, -23, 60);
     title(c, '?', 0, 57, 56);
   }
+  if (stop === 'butterfly') {
+    c.save();
+    c.scale(0.31, 0.31);
+    butterfly(c, sample);
+    c.restore();
+  }
   if (stop === 'pairs') {
     for (const d of [-1, 1]) {
       c.save();
@@ -131,9 +142,11 @@ function icon(c: C, p: Pics, i: number) {
     }
   }
 }
-const spacing = 232;
+const visible = Math.min(stops.length, 6),
+  centre = (visible - 1) / 2,
+  spacing = 1152 / visible;
 function firstVisible(p: Paths) {
-  return Math.max(0, Math.min(p.selected - 2, stops.length - 5));
+  return Math.max(0, Math.min(p.selected - Math.floor(centre), stops.length - visible));
 }
 export function tapMenu(p: Paths, x: number, y: number) {
   if (p.location === 'islands') {
@@ -152,8 +165,8 @@ export function tapMenu(p: Paths, x: number, y: number) {
     return true;
   }
   if (p.location !== 'map' || p.travel) return false;
-  const n = Math.round((x - 640) / spacing + 2);
-  if (n < 0 || n >= 5 || Math.hypot(x - 640 - (n - 2) * spacing, y - 228) > 112) return false;
+  const n = Math.round((x - 640) / spacing + centre);
+  if (n < 0 || n >= visible || Math.hypot(x - 640 - (n - centre) * spacing, y - 228) > 95) return false;
   p.selected = firstVisible(p) + n;
   return true;
 }
@@ -200,12 +213,12 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
     c.stroke();
   }
   const start = firstVisible(p);
-  const xAt = (i: number) => 640 + (i - start - (Math.min(5, stops.length) - 1) / 2) * spacing;
-  for (let i = start; i < Math.min(stops.length, start + 5); i++) {
+  const xAt = (i: number) => 640 + (i - start - centre) * spacing;
+  for (let i = start; i < Math.min(stops.length, start + visible); i++) {
     const active = i === p.selected,
       x = xAt(i),
       y = 228 + (active ? sin(t * 4) * 4 : 0),
-      r = active ? 108 : 87;
+      r = active ? 98 : 82;
     c.save();
     c.translate(x, y);
     medal(c, 0, 0, r, active, active ? '#0c7973' : '#18474a');
@@ -230,7 +243,7 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
   c.save();
   c.translate(x, y);
   const moving = p.position !== p.selected;
-  c.scale(p.position > p.selected || (!moving && p.selected > 2) ? -1 : 1, 1);
+  c.scale(p.position > p.selected || (!moving && p.selected > centre) ? -1 : 1, 1);
   tutu(c, pics, t, 280, u ? 'jump' : moving ? 'run' : 'idle', u, 1);
   c.restore();
   if (u > 0.75) {

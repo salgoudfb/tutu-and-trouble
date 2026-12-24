@@ -1,3 +1,5 @@
+import { Wings } from '../shared/wings.ts';
+import { meadow } from './meadow.ts';
 import { Cake } from './cake.ts';
 import { bakery, islands } from './kingdom.ts';
 import { Puzzle } from './puzzles.ts';
@@ -28,6 +30,7 @@ export const files = [
   'islands.webp',
   'bakery.webp',
   'cake.webp',
+  'meadow.webp',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();
@@ -115,6 +118,7 @@ export class Woods {
       const stop = replay ? p.selectedStop : p.choose(dt, dir, press);
       if (!stop) return;
       sound.water(stop === 'apples');
+      if (stop === 'butterfly') w.wings = new Wings();
       if (stop === 'door') {
         const pool = this.previousLetter ? alphabet.replace(this.previousLetter, '') : 'A';
         this.previousLetter = pool[Math.floor(Math.random() * pool.length)]!;
@@ -133,6 +137,18 @@ export class Woods {
         w.apples.start(this.previousTarget);
         this.previousTarget = w.apples.target;
         sound.play('help');
+      }
+      return;
+    }
+    if (w.wings) {
+      const g = w.wings;
+      g.time += dt;
+      if (press) g.launch();
+      if (g.flying) {
+        if (!g.flight) sound.play('jump', 0.65);
+        if (g.flight < 5.1 && g.flight + dt >= 5.1) sound.play('find');
+        g.flight += dt;
+        if (g.flight >= 8.4) this.back(w, dir, true);
       }
       return;
     }
@@ -168,6 +184,7 @@ export class Woods {
   }
   draw(c: Ctx, w: World, _dt: number) {
     if (w.paths?.location === 'islands') return islands(c, w.paths, this.pics, paw);
+    if (w.wings) return meadow(c, w.wings, this.pics);
     if (w.cake) return bakery(c, w.cake, this.pics, paw);
     if (w.paths?.finished || w.paths?.location === 'map') return clearing(c, w.paths, this.pics, paw);
     if (w.puzzle) return playBoard(c, w.puzzle, this.pics, paw);

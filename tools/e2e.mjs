@@ -104,7 +104,7 @@ try {
     for(let i=0;i<Math.abs(index-start);i++)await tap(p,index<start?'#left':'#right');
     assert.equal(await tv.evaluate(()=>window.tutu.paths.selected),index);
     await tap(p,'#paw');
-    await until(i=>window.tutu.paths.location===['apples','tree','door','pattern','pairs'][i],index);
+    await until(i=>window.tutu.paths.location===['apples','tree','door','pattern','pairs','butterfly'][i],index);
   }
   const shot=path=>tv.screenshot({path:'shots/'+path+'.png',style:'#stats,#sound{display:none!important}'});
   async function collect(controller) {
@@ -170,6 +170,39 @@ try {
   await until(()=>window.tutu.paths.location==='map');
   step('bakery, wrong plate, phone reload, party, replay and return to woods');
   await shot('paths');
+  await visit(pad,5);
+  const paint=pad.page.locator('#paint');
+  await paint.waitFor({state:'visible'});
+  const brush=await pad.context.newCDPSession(pad.page);
+  async function stroke(points){
+    const rect=await paint.boundingBox();
+    for(const [i,[x,y]] of points.entries()){
+      await brush.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:rect.x+x*rect.width/620,y:rect.y+y*rect.height/540,id:7}]});
+    }
+    await brush.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await tv.waitForTimeout(230);
+  }
+  await stroke([[572,488]]);
+  assert.equal(await tv.evaluate(()=>window.tutu.wings.flying),false);
+  await stroke([[113,488]]);
+  await stroke([[130,95],[183,129],[219,187]]);
+  await until(()=>window.tutu.wings.painted);
+  const design=await tv.evaluate(()=>window.tutu.wings.code);
+  await stroke([[433,116],[400,125]]);
+  await stroke([[503,488]]);
+  await until(d=>window.tutu.wings.code===d,design);
+  await pad.page.reload();await paint.waitFor({state:'visible'});
+  await stroke([[308,488]]);
+  await stroke([[379,300],[418,329],[432,284]]);
+  await until(()=>window.tutu.wings.pixels.includes(5));
+  assert.ok(await tv.evaluate(()=>window.tutu.wings.pixels.includes(2)));
+  await pad.page.screenshot({path:'shots/easel.png'});
+  await stroke([[572,488]]);
+  await until(()=>window.tutu.wings?.flight>5.3);
+  await shot('perch');
+  await finish(pad);
+  assert.ok(await tv.evaluate(()=>window.tutu.paths.stars.has('butterfly')&&!window.tutu.wings));
+  step('paint wings, undo, resume, launch and land');
   await visit(pad,2);
   const canvas=pad.page.locator('#trace');
   await canvas.waitFor({state:'visible'});
@@ -267,11 +300,11 @@ try {
     await tap(pad2,'#paw');
   }
   await finish(pad2);
-  assert.equal(await tv.evaluate(()=>window.tutu.paths.stars.size),6);
+  assert.equal(await tv.evaluate(()=>window.tutu.paths.stars.size),7);
   await shot('stars');
-  step('five games completed including sneeze and retry');
+  step('seven games completed including sneeze and retry');
   await tv.reload();
-  await until(()=>window.tutu?.paths?.stars.size===6);
+  await until(()=>window.tutu?.paths?.stars.size===7);
   await pad2.page.waitForSelector('#cover',{state:'hidden'});
   await tap(pad2,'#paw');
   await visit(pad2,0);

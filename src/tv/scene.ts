@@ -1,3 +1,4 @@
+import {bindWings} from '../shared/wings.ts';
 import {tapMenu} from './clearing.ts';
 import {bindTrace} from '../shared/trace.ts';
 import { Woods, files } from './woods.ts';
@@ -80,6 +81,7 @@ export class Bridge extends Phaser.Scene {
         }
         this.tapped=tapMenu(this.world.paths!,1280*(e.clientX-b.left)/b.width,720*(e.clientY-b.top)/b.height);
       });
+      bindWings(canvas,()=>this.world.wings,true);
       bindTrace(this.game.canvas,()=>this.world.paths?.location==='door'&&!this.world.paths.finished?this.world.trace:undefined,true);
       this.surface = this.textures.createCanvas('woodland', STAGE.width*this.options.scale,STAGE.height*this.options.scale)!;
       this.add.image(0,0,'woodland').setOrigin(0).setScale(1/this.options.scale);
@@ -168,6 +170,7 @@ export class Bridge extends Phaser.Scene {
     this.tapped=false;
     const dir = keyed || gate.direction(performance.now());
     if (this.woods) {
+      if(gate.painting){this.world.wings?.receive(gate.painting);gate.painting=undefined;}
       if(gate.ink){
         if(this.world.paths?.location==='door')this.world.trace.merge(gate.ink);
         gate.ink=undefined;

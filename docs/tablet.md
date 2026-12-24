@@ -11,7 +11,7 @@ Section 4 of the original adventure plan, kept here as a design backlog. The TV 
 - [ ] Arrange shapes to repair a coral reef.
 - [ ] Tap musical pads to echo a pattern.
 - [ ] Tilt a watering can to help a plant grow.
-- [ ] Finger-paint a butterfly and watch it flutter onto Tutu’s nose on the TV.
+- [x] Finger-paint a butterfly and watch it flutter onto Tutu’s nose on the TV.
 - [ ] Follow clues on a treasure map.
 - [ ] Rock the tablet gently to put a rescued baby to sleep.
 - [ ] Blow into the microphone to sail a boat.

@@ -49,3 +49,10 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 - [x] Finish three birthday orders with one or two fruit types. Each choice set has one solution.
 - [x] Choose a plate on the controller, reload mid-order, replay and return to the woods. Tested with emulated devices and desktop input.
 - [ ] Check whether a first-time player understands that the order includes the fruit already on the cake.
+
+## 05 • Butterfly Painter
+
+- [x] Add a sixth woodland activity with a flower meadow, mirrored finger painting, seven colours, undo and a flight to Tutu’s nose.
+- [x] Keep a 48 × 80 palette grid in the live room, with no disk storage. Restore the current colours on a controller reload. Undo history is local to the drawing device.
+- [x] Check desktop drawing and simulated QR pairing, touch painting, undo, reconnect, launch and completion.
+- [ ] Try the brush size, launch button and animation on the family tablet and TV.

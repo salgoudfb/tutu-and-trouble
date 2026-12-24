@@ -4,7 +4,7 @@ A plush monster ballerina, fourteen mischievous babies and a tablet that can sen
 
 A cooperative adventure for early learners. A phone or tablet joins the TV by scanning a QR code. Children can play without reading. A wrong guess should earn a funny reaction and another go.
 
-**Two islands and six games.** Choose the Whispering Woods or visit the royal bakery in the Kingdom of Cake.
+**Two islands and seven games.** Choose the Whispering Woods or visit the royal bakery in the Kingdom of Cake.
 
 Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The game opens on the island map. The longer adventure in the brief is still in development.
 
@@ -22,9 +22,9 @@ The chef shows the total number of each fruit wanted. Count the fruit already on
 
 ### Whispering Woods
 
-All five woodland games are open. Choose a picture with the arrows and paw or click it directly.
+All six woodland games are open. Choose a picture with the arrows and paw or click it directly.
 
-![Five activities in Whispering Woods](docs/paths.jpg)
+![Six activities in Whispering Woods](docs/paths.jpg)
 
 After the celebration, press the paw for another round (Nochmal), or move right and press it for home (Zurück). You can also click either symbol. Gold stars mark completed paths and stay visible on repeat visits. Only the completed path names are saved, in the TV browser's local storage for this site. A different preview URL or browser starts fresh. If storage is unavailable, stars last until reload.
 
@@ -36,6 +36,12 @@ Press a key on the TV or select **Enable sound** if the browser blocks audio. A 
 
 - **Patterns** — Pick the next fruit in three sequences. A wrong guess wiggles and leaves the same puzzle open.
 - **Pairs** — Study six cards for three seconds, then turn over two at a time. Found pairs stay visible. Take as many turns as you like.
+
+- **Butterfly Painter** — Choose the butterfly at the far right. Paint either wing with a finger on the tablet or a mouse on the TV canvas. Both wings change together. Choose a colour, undo with the curved arrow, then tap the green tick to release it. Any mark on a wing is enough. The butterfly flies through the meadow and lands on Tutu’s nose.
+
+![Painting the wings](docs/butterfly.jpg)
+
+The phone and TV exchange a mirrored colour grid while playing. A phone reload restores the current painting from the TV. Leaving the activity or reloading the TV loses the design. Only the star is saved.
 
 ![Finish the pattern](docs/pattern.jpg)
 
@@ -82,7 +88,7 @@ Open the TV page at that same address or at `localhost`. Other addresses are ref
 ## How it fits together
 
 - `src/tv` owns the game. `world.ts` tracks movement and the reveal. `apples.ts` handles catches and assistance. `paths.ts` tracks choices and stars. `clearing.ts`, `woods.ts`, `glade.ts` and `river.ts` paint the activities. The original placeholder scene remains available with `?classic`.
-- `src/pad` reports buttons, plate choices and lit letter points.
+- `src/pad` reports buttons, plate choices, wing colours and lit letter points.
 - `src/server` serves the pages, pairs one pad with one TV and passes input on. It keeps nothing on disk.
 - A code works once and for at most two minutes. After a Wi-Fi blip or reload the same pad returns by itself until another pad is paired.
 
@@ -102,7 +108,7 @@ Do not forward the port on the router. The game has no login beyond the pairing 
 
 | Chapter | Play | Learning |
 | --- | --- | --- |
-| Whispering Woods | Count apples, feed the oak, trace letters, complete patterns and match cards | Counting and German initial sounds |
+| Whispering Woods | Count apples, feed the oak, trace letters, complete patterns, match cards and paint butterflies | Counting and German initial sounds |
 | Kingdom of Cake | Finish three royal birthday cakes | Quantities and addition |
 | Rainbow Isles | Repair colourful trails | Patterns |
 | Tick-Tock Town | Route little trains | Sequencing |
@@ -110,7 +116,7 @@ Do not forward the port on the router. The game has no login beyond the pairing 
 | Upside-Down Mountains | Dress a yeti | Weather and cause and effect |
 | Land of Lost Dreams | Piece together a dream | Memory and storytelling |
 
-Each pair of rescued babies moves into a living treehouse nursery. A later drawing activity lets a child's own butterfly flutter onto Tutu's nose.
+Each pair of rescued babies moves into a living treehouse nursery. The butterfly activity is already available in the woods.
 
 ## Public repository
 

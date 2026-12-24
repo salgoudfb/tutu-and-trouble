@@ -3,7 +3,7 @@
 export type Paw = 'off' | 'find' | 'again';
 
 /** What the pad sends, e.g. {"seq":42,"x":1,"act":false}. */
-export interface PadInput { seq: number; x: number; act: boolean }
+export interface PadInput { seq: number; x: number; act: boolean; home?: boolean }
 
 export type PadHello = { t: 'join'; token: string } | { t: 'resume'; key: string };
 export type TvHello = { t: 'tv'; key?: string };
@@ -34,7 +34,7 @@ export function asInput(v: unknown): PadInput | undefined {
   const { seq, x, act } = v;
   if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0) return;
   if (typeof x !== 'number' || !(x >= -1 && x <= 1) || typeof act !== 'boolean') return;
-  return { seq, x, act };
+  return v.home===true? {seq,x:0,act:false,home:true}:{ seq, x, act };
 }
 
 export function asPadHello(v: unknown): PadHello | undefined {

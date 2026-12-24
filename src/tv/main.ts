@@ -12,6 +12,7 @@ const placeholderFrames = query.get('frames') === '24' ? 24 : 12;
 const card = document.getElementById('join')!;
 const code = document.getElementById('code') as HTMLImageElement;
 const gate = new PadGate();
+window.addEventListener('keydown',e=>{if(e.key==='Escape')gate.home()});
 
 async function start() {
   const clips = await fetch('/assets/manifest.json').then((r) => r.json()).catch(() => ({ idle: 0, walk: 0 }));

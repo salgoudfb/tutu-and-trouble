@@ -9,6 +9,13 @@ export type TreeCue =
   (typeof foods)[number] | (typeof rounds)[number]['ask'] | 'hunger' | 'hatschi' | 'lecker' | 'satt';
 
 export class Tree {
+  private order = [...rounds];
+  shuffle() {
+    for (let i = this.order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [this.order[i], this.order[j]] = [this.order[j]!, this.order[i]!];
+    }
+  }
   phase: 'trail' | 'intro' | 'listen' | 'choose' | 'feed' | 'done' = 'trail';
   round = 0;
   choice = 1;
@@ -21,7 +28,7 @@ export class Tree {
     return this.phase !== 'trail' && this.phase !== 'done';
   }
   get target() {
-    return rounds[this.round]!;
+    return this.order[this.round]!;
   }
   get correct() {
     return this.choice === this.target.goal;
@@ -65,7 +72,6 @@ export class Tree {
         return foods[this.choice];
       }
       if (this.age >= this.repeat) {
-        this.hint = true;
         this.repeat = this.age + 13;
         return this.target.ask;
       }

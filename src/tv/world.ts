@@ -1,3 +1,4 @@
+import type { Paths } from './paths.ts';
 import { Tree } from './tree.ts';
 import { Apples } from './apples.ts';
 /** The whole encounter as plain numbers, with no drawing. Distances are logical pixels on a 1920 x 1080 stage. */
@@ -53,6 +54,7 @@ const approach = (value: number, target: number, step: number) =>
   value < target ? Math.min(target, value + step) : Math.max(target, value - step);
 
 export class World {
+  paths?:Paths;
   tree = new Tree();
   apples = new Apples();
   x: number = WORLD.start;
@@ -71,6 +73,7 @@ export class World {
   tuft = 1;
 
   get paw(): Paw {
+    if(this.paths?.location==='map')return this.paths.travel?'off':'find';
     if (this.tree.active) return this.tree.ready ? 'find' : 'off';
     if (this.stage === 'hiding') return this.inReach ? 'find' : 'off';
     return this.stage === 'again' ? 'again' : 'off';

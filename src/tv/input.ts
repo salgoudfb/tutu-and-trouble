@@ -8,6 +8,15 @@ export class PadGate {
   /** Starts true so a paw already held while joining does not count as a press. */
   private act = true;
   private presses = 0;
+  private returning = false;
+  home() {
+    this.returning = true;
+  }
+  takeHome() {
+    const hit = this.returning;
+    this.returning = false;
+    return hit;
+  }
 
   /** Call when a pad joins or leaves. Its sequence starts again. */
   reset() {
@@ -16,10 +25,12 @@ export class PadGate {
     this.at = -Infinity;
     this.act = true;
     this.presses = 0;
+    this.returning = false;
   }
 
-  receive({ seq, x, act }: PadInput, now: number) {
+  receive({ seq, x, act, home }: PadInput, now: number) {
     if (seq <= this.seq) return;
+    if (home) this.home();
     this.seq = seq;
     this.x = x;
     this.at = now;

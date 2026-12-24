@@ -8,19 +8,21 @@ A cooperative adventure for early learners. A phone or tablet joins the TV by sc
 
 Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The illustrated woods are the default. The longer adventure in the brief is still in development.
 
-![The basket and the second apple in the brook](docs/apples.jpg)
+![Three paths through Whispering Woods](docs/paths.jpg)
 
 ## First play
 
-Press a key on the TV or select **Enable sound** if the browser blocks audio. A gesture on the phone cannot unlock the TV speakers. Hold the right arrow to meet the hedgehog. The first apple lands in the basket on its own. Use the same arrows to slide the basket under each new apple. Take as long as you like. After an attempt, the water helps bring a missed apple within reach.
+Use left and right to move the glowing trail between destinations. Press the pink paw (space or Enter on a keyboard) to set off. All three paths are open from the start. Use the small house on the controller or Escape to leave an activity early.
 
-Each catch fills one space and plays a German number. After the hedgehog says thanks, continue right.
+Finishing returns Tutu to the clearing. Gold stars mark completed paths and stay visible on repeat visits. Only the completed path names are saved, in the TV browser's local storage for this site. A different preview URL or browser starts fresh. If storage is unavailable, stars last until reload.
 
-![The hungry tree asking for M](docs/hungry-tree.jpg)
+Press a key on the TV or select **Enable sound** if the browser blocks audio. A gesture on the phone cannot unlock the TV speakers.
 
-The oak asks for three foods by their German initials. Listen for **M wie Maus**, **B wie Bär** and **N wie Nase**. Once the pink paw appears, tap an arrow to hear a food name, then press the paw to feed the oak. On a keyboard use left, right and space. A sneeze returns the food. The tree repeats the clue and highlights the answer. There is no penalty for waiting or trying again.
+- **Apple** — The first catch demonstrates the basket. Use the arrows to catch the rest and hear the hedgehog count in German. After an attempt, the water helps bring a missed apple within reach.
+- **Oak** — Listen for M wie Maus, B wie Bär and N wie Nase in varying order. When the paw lights, tap an arrow to hear a food name, then press the paw to feed the oak. The pictures have no answer labels. A sneeze returns a wrong choice and adds a hint.
+- **Baby** — Follow glowing tracks across the bridge, jump with the paw and press it beside the hollow to find the baby.
 
-Continue right after the last bite. Tap the glowing paw beside the hollow to find the baby. The next glowing paw starts another round. Progress lasts for this play session and resets on TV reload.
+![The hungry oak asking for M](docs/hungry-tree.jpg)
 
 ## Run it
 
@@ -60,7 +62,7 @@ Open the TV page at that same address or at `localhost`. Other addresses are ref
 
 ## How it fits together
 
-- `src/tv` owns the game. `world.ts` tracks movement and the reveal. `apples.ts` handles catches and assistance. `woods.ts` and `river.ts` paint the two views. The original placeholder scene remains available with `?classic`.
+- `src/tv` owns the game. `world.ts` tracks movement and the reveal. `apples.ts` handles catches and assistance. `paths.ts` tracks choices and stars. `clearing.ts`, `woods.ts`, `glade.ts` and `river.ts` paint the four views. The original placeholder scene remains available with `?classic`.
 - `src/pad` reports which buttons are held, and nothing else.
 - `src/server` serves the pages, pairs one pad with one TV and passes input on. It keeps nothing on disk.
 - A code works once and for at most two minutes. After a Wi-Fi blip or reload the same pad returns by itself until another pad is paired.

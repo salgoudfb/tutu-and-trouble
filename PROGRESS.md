@@ -27,6 +27,9 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 
 ## 02 • First adventure
 
+- [x] Choose among three illustrated paths, return home and replay. Save completed paths in the TV browser.
+- [x] Remove food initials and drive the oak mouth from speech. Limit brook audio to the bridge and apple game.
+
 - [x] Catch five apples and count aloud in German. Automated checks cover an idle player, help after a wrong move and all five spoken cue triggers.
 - [x] Feed the hungry oak by matching German initials. Tested selection, hints, sneeze, recovery and all three bites.
 - [ ] Complete a footprint pattern.

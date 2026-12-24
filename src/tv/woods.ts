@@ -1,3 +1,5 @@
+import { Paths, progressKey } from './paths.ts';
+import { clearing } from './clearing.ts';
 import { glade } from './glade.ts';
 import { river } from './river.ts';
 const path =
@@ -38,6 +40,8 @@ export const files = [
   'apples.png',
   'tree.png',
   'fruit.png',
+  'paths.webp',
+  'smile.webp',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();
@@ -87,47 +91,72 @@ export class Woods {
   constructor(pics: Pic[]) {
     this.pics = pics;
   }
+  init(w: World) {
+    let saved = '';
+    try {
+      saved = localStorage.getItem(progressKey) ?? '';
+    } catch {}
+    w.paths = new Paths(saved);
+  }
+  back(w: World, dir: number, won: boolean) {
+    const paths = w.paths!;
+    paths.back(dir, won);
+    if (won)
+      try {
+        localStorage.setItem(progressKey, [...paths.stars].join(','));
+      } catch {}
+    sound.water(false);
+    sound.stopLine();
+    Object.assign(w, new World(), { paths });
+    this.elapsed = 0;
+  }
   advance(w: World, dt: number, dir: number, press: boolean) {
-    if (w.tree.active) {
-      w.update(dt, 0, false);
-      const cue = w.tree.advance(dt, dir, press);
-      if (cue) sound.play(cue);
+    const p = w.paths!;
+    dt = Math.min(0.25, dt);
+    if (p.location === 'map') {
+      const stop = p.choose(dt, dir, press);
+      if (!stop) return;
+      sound.water(stop !== 'tree');
+      if (stop === 'tree') {
+        w.tree.shuffle();
+        w.tree.start();
+        sound.play('hunger');
+      } else if (stop === 'apples') {
+        w.apples.start();
+        sound.play('help');
+      }
       return;
     }
-    const a = w.apples;
-    if (a.active) {
-      w.update(dt, 0, false);
-      const cue = a.advance(dt, dir);
+    if (p.location === 'tree') {
+      const cue = w.tree.advance(dt, dir, press);
       if (cue) sound.play(cue);
+      if (!w.tree.active) this.back(w, dir, true);
+      return;
+    }
+    if (p.location === 'apples') {
+      const cue = w.apples.advance(dt, dir);
+      if (cue) sound.play(cue);
+      if (!w.apples.active) this.back(w, dir, true);
       return;
     }
     this.elapsed = dir && dir === w.facing ? this.elapsed + Math.min(dt, 0.25) : 0;
     const boost =
       clamp((this.elapsed - 0.18) / 0.24) * (dir > 0 ? clamp((3000 - w.x) / 470) : clamp((w.x - 180) / 450));
     w.update(dt, dir, press, 1.76 + boost * 2.99);
-    if (w.x >= 870 && !w.hop && a.phase === 'trail') {
-      w.speed = 0;
-      this.elapsed = 0;
-      a.start();
-      sound.play('help');
-    } else if (w.x >= 2540 && a.phase === 'done' && w.tree.phase === 'trail') {
-      w.speed = 0;
-      w.hop = 0;
-      this.elapsed = 0;
-      w.tree.start();
-      sound.play('hunger');
-    }
+    if (w.stage === 'again') this.back(w, dir, true);
   }
   draw(c: Ctx, w: World, dt: number) {
-    if (w.tree.active) return glade(c, w.tree, this.pics[9]!, this.pics[10]!, paw);
+    if (w.paths?.location === 'map') return clearing(c, w.paths, this.pics, paw);
+    if (w.tree.active) return glade(c, w.tree, this.pics[9]!, this.pics[10]!, paw, this.pics[12]!, sound.mouth());
+    if (w.apples.active) {
+      c.fillStyle = '#242215';
+      c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+      return river(c, w.apples, this.pics[7]!, this.pics[8]!, this.pics[1]!);
+    }
     const bg = this.pics[0]!,
       sheet = this.pics[1]!,
       baby = this.pics[2]!,
       t = w.time;
-    // Only composite both scenes during the short crossfades.
-    if (w.apples.active && w.apples.time > 0.34 && (w.apples.phase !== 'thanks' || w.apples.age < 2.96)) {
-      return river(c, w.apples, this.pics[7]!, this.pics[8]!, sheet);
-    }
     const x = 164 + (w.x - 150) * 0.348,
       y = floor(x),
       found = w.stage !== 'hiding';
@@ -437,7 +466,7 @@ export class Woods {
       paw(c, 1377, yy, 35, '#fff8df');
     }
     c.restore();
-    if (w.apples.active) river(c, w.apples, this.pics[7]!, this.pics[8]!, sheet);
+
     if (w.stage === 'leaving') {
       c.fillStyle = 'rgba(25,33,37,' + clamp(w.stageTime / 0.6) + ')';
       c.fillRect(0, 0, c.canvas.width, c.canvas.height);

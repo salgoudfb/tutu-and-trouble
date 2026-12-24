@@ -24,7 +24,7 @@ test('no accidental movement from holding the trail arrow, no timeout', () => {
   wait(30, 1);
   assert.equal(world.paw, 'find');
   assert.equal(tree.choice, 1);
-  assert.ok(tree.hint);
+  assert.equal(tree.hint,false);
   assert.equal(tree.round, 0);
   assert.deepEqual(cues.slice(0, 2), ['maus', 'melone']);
 });

@@ -20,7 +20,7 @@ const speech = {
 };
 const levels = {
   ...speech,
-  brook: 0.3,
+  brook: 0.12,
   step: 0.36,
   wood: 0.3,
   jump: 0.42,
@@ -34,7 +34,43 @@ class ForestAudio {
   private pendingJump = -Infinity;
   private muted = false;
   private brook?: GainNode;
+  private nearWater = false;
+  private started = 0;
   private speaking = 0;
+  stopLine() {
+    this.line?.stop();
+  }
+  water(on: boolean) {
+    this.nearWater = on;
+    this.mix();
+  }
+  private mix() {
+    if (!this.ctx || !this.brook) return;
+    const gain = this.brook.gain,
+      now = this.ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    if (!this.nearWater) gain.setValueAtTime(0, now);
+    else gain.setTargetAtTime(levels.brook * (this.speaking ? 0.45 : 1), now, this.speaking ? 0.035 : 0.3);
+  }
+  // Sample an 80 ms window of the active recording at the audio clock.
+  mouth() {
+    const buffer = this.line?.buffer;
+    if (!this.ctx || !buffer || this.ctx.state !== 'running') return 0;
+    const samples = buffer.getChannelData(0),
+      rate = buffer.sampleRate;
+    const index = Math.floor((this.ctx.currentTime - this.started) * rate);
+    let sum = 0,
+      n = 0;
+    for (
+      let i = Math.max(0, index - Math.floor(rate * 0.045));
+      i < Math.min(index + rate * 0.035, samples.length);
+      i += 8
+    ) {
+      sum += samples[i]! ** 2;
+      n++;
+    }
+    return Math.min(1, Math.sqrt(sum / Math.max(1, n)) * 12);
+  }
   private line?: AudioBufferSourceNode;
   private master?: GainNode;
   private start() {
@@ -101,15 +137,17 @@ class ForestAudio {
     gain.gain.value = levels[cue] * level;
     if (cue === 'brook') {
       this.brook = gain;
-      if (this.speaking) gain.gain.value = levels.brook * 0.6;
+      gain.gain.value = 0;
+      this.mix();
     } else if (cue in speech) {
       this.line?.stop();
       this.line = src;
+      this.started = ctx.currentTime;
       // Keep the stream quiet through overlapping lines, then ease it back in.
-      if (++this.speaking === 1) this.brook?.gain.setTargetAtTime(levels.brook * 0.6, ctx.currentTime, 0.035);
+      if (++this.speaking === 1) this.mix();
       src.onended = () => {
         if (this.line === src) this.line = undefined;
-        if (--this.speaking === 0) this.brook?.gain.setTargetAtTime(levels.brook, ctx.currentTime, 0.32);
+        if (--this.speaking === 0) this.mix();
       };
     }
     if (cue === 'step' || cue === 'wood') src.playbackRate.value = 0.92 + Math.random() * 0.16;

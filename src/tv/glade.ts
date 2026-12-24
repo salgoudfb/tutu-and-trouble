@@ -8,6 +8,8 @@ export function glade(
   bg: HTMLImageElement,
   food: HTMLImageElement,
   paw: (c: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) => void,
+  smile: HTMLImageElement,
+  voice: number,
 ) {
   c.save();
   c.scale(c.canvas.width / 1280, c.canvas.height / 720);
@@ -16,7 +18,21 @@ export function glade(
     age = g.age;
   const sneeze = feeding && !g.correct ? unit((age - 0.9) / 0.65) : 0;
   const shake = sin(PI * sneeze) * sin(20 * sneeze) * 9;
-  c.drawImage(bg, -12 + shake, -7, 1304, 734);
+  c.drawImage(smile, -12 + shake, -7, 1304, 734);
+  // Reveal the original mouth inside the closed smile. The moustache stays put.
+  const bite = feeding ? unit(1 - Math.abs(age - 0.63) * 2.8) : 0;
+  const open = Math.max(voice, bite);
+  if (open > 0.035) {
+    c.save();
+    c.translate(shake, 0);
+    c.beginPath();
+    c.moveTo(537, 299);
+    c.quadraticCurveTo(638, 375 - open * 139, 743, 299);
+    c.bezierCurveTo(719, 360 + open * 89, 568, 360 + open * 89, 537, 299);
+    c.clip();
+    c.drawImage(bg, -12, -7, 1304, 734);
+    c.restore();
+  }
   function disk(x: number, y: number, r: number, color: string) {
     c.beginPath();
     c.arc(x, y, r, 0, 2 * PI);
@@ -73,7 +89,7 @@ export function glade(
     disk(x, y, 98, '#ffcf7e');
     disk(x, y, 92, '#ffedbd');
     if (!feeding || !selected) item(i, x, y - 6 + (selected ? sin(4 * t) * 5 : 0), selected ? 162 : 142);
-    badge(x, y + 85, 31, letters[i]!, hint || selected);
+
     if (g.ready && selected) {
       disk(x + 83, y - 68, 32, '#fff1c6');
       disk(x + 83, y - 68, 28, '#e95786');

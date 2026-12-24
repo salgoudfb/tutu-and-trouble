@@ -33,6 +33,10 @@ function send(repeat = false) {
   ws.send(JSON.stringify({ seq: seq++, x, act }));
 }
 
+document.getElementById('home')!.addEventListener('click',()=>{
+  held.clear();refresh();
+  if(joined&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({seq:seq++,x:0,act:false,home:true}));
+});
 function refresh() {
   for (const c of CONTROLS) buttons[c].classList.toggle('down', held.has(c));
   send();

@@ -63,6 +63,7 @@ export class Bridge extends Phaser.Scene {
     camera.setOrigin(0, 0).setZoom(this.options.scale);
     if (files.every(f => this.textures.exists(f))) {
       this.woods = new Woods(files.map(f => this.textures.get(f).getSourceImage() as HTMLImageElement));
+      this.woods.init(this.world);
       this.surface = this.textures.createCanvas('woodland', STAGE.width*this.options.scale,STAGE.height*this.options.scale)!;
       this.add.image(0,0,'woodland').setOrigin(0).setScale(1/this.options.scale);
       this.controls();
@@ -148,7 +149,10 @@ export class Bridge extends Phaser.Scene {
     const keyPress = [space, enter].filter((key) => Phaser.Input.Keyboard.JustDown(key)).length > 0;
     const pressed = gate.takePress() || keyPress;
     const dir = keyed || gate.direction(performance.now());
-    if (this.woods) this.woods.advance(this.world,elapsed,dir,pressed);
+    if (this.woods) {
+      if(gate.takeHome())this.woods.back(this.world,dir,false);
+      else this.woods.advance(this.world,elapsed,dir,pressed);
+    }
     else this.world.update(elapsed, dir, pressed);
 
     if (this.world.paw !== this.lastPaw) this.options.onPaw((this.lastPaw = this.world.paw));

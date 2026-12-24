@@ -92,10 +92,23 @@ try {
   await late.context.close();
   step('the same code does not work twice');
 
+  async function tap(p,id){
+    await p.down(2,id);
+    await tv.waitForTimeout(140);
+    await p.up(2);
+    await tv.waitForTimeout(140);
+  }
+  async function visit(p,index){
+    await until(()=>window.tutu.paths?.location==='map');
+    const start=await tv.evaluate(()=>window.tutu.paths.selected);
+    for(let i=0;i<Math.abs(index-start);i++)await tap(p,index<start?'#left':'#right');
+    assert.equal(await tv.evaluate(()=>window.tutu.paths.selected),index);
+    await tap(p,'#paw');
+    await until(i=>window.tutu.paths.location===['apples','tree','bridge'][i],index);
+  }
+  const shot=path=>tv.screenshot({path:'shots/'+path+'.png',style:'#stats,#sound{display:none!important}'});
   async function collect(controller) {
-    await controller.down(4,'#right');
-    await until(()=>window.tutu.apples.phase==='catch');
-    await controller.up(4);
+    await visit(controller,0);
     await until(()=>window.tutu.apples.count===1);
     await tv.waitForTimeout(1100);
     await tv.screenshot({path:'shots/apples.png',style:'#stats,#sound{display:none!important}'});
@@ -106,11 +119,13 @@ try {
       await controller.up(4);
       await until(n=>window.tutu.apples.count>n,n);
     }
-    await until(()=>window.tutu.apples.phase==='done');
+    await until(()=>window.tutu.paths.stars.has('apples')&&window.tutu.paths.location==='map');
     step('five apples with the arrow buttons');
   }
   await tv.keyboard.press('Shift');
+  await shot('paths');
   await collect(pad);
+  await visit(pad,2);
   await pad.down(4,'#left');
   await until(()=>window.tutu.x<300);
   await pad.up(4);
@@ -177,34 +192,7 @@ try {
   step('reloading the pad resumes without scanning');
 
   for (let round = 0; round < 2; round++) {
-    if(round)await collect(pad2);
-    await pad2.down(1, '#right');
-    await until(() => window.tutu.tree.active);
-    await pad2.up(1);
-    const tap = async (id) => {
-      await pad2.down(2,id);
-      await tv.waitForTimeout(140);
-      await pad2.up(2);
-      await tv.waitForTimeout(140);
-    };
-    for(let bite=0;bite<3;bite++){
-      await until(n=>window.tutu.tree.ready && window.tutu.tree.round===n,bite);
-      await pad2.page.waitForSelector('#paw.lit');
-      if(!round && bite===0){
-        await tv.screenshot({path:'shots/tree.png',style:'#stats,#sound{display:none!important}'});
-        await tap('#left');
-        await until(()=>window.tutu.tree.choice===0);
-        await tap('#paw');
-        await until(()=>window.tutu.tree.hint && window.tutu.tree.ready);
-        await tap('#right');
-      }
-      if(bite===1)await tap('#left');
-      if(bite===2)await tap('#right');
-      await until(()=>window.tutu.tree.correct);
-      await tap('#paw');
-    }
-    await until(()=>window.tutu.tree.phase==='done');
-    step('feed the hungry tree with the paired paw');
+    if(round)await visit(pad2,2);
     await pad2.down(1, '#right');
     await until(() => window.tutu.paw === 'find');
     await pad2.up(1);
@@ -218,27 +206,37 @@ try {
     await pad2.up(2);
     await until(() => window.tutu.stage === 'found' && window.tutu.stageTime > 1.1);
     if (!round) await tv.screenshot({ path: 'shots/6-reveal.png' });
-    await pad2.page.waitForSelector('#paw.lit.again');
-    if (!round) await tv.screenshot({ path: 'shots/7-again.png' });
-    await pad2.down(2, '#paw');
-    await pad2.up(2);
-    await until(() => window.tutu.stage === 'hiding' && window.tutu.x < 500);
+    await until(()=>window.tutu.paths.location==='map'&&window.tutu.paths.stars.has('bridge'));
   }
   step('crossing, reveal and replay, twice');
-
+  await visit(pad2,1);
+  for(let n=0;n<3;n++){
+    await until(n=>window.tutu.tree.ready&&window.tutu.tree.round===n,n);
+    await pad2.page.waitForSelector('#paw.lit');
+    if(!n){
+      await shot('oak');
+      if(await tv.evaluate(()=>window.tutu.tree.correct))await tap(pad2,'#left');
+      await tap(pad2,'#paw');
+      await until(()=>window.tutu.tree.hint&&window.tutu.tree.ready);
+    }
+    const diff=await tv.evaluate(()=>window.tutu.tree.target.goal-window.tutu.tree.choice);
+    for(let i=0;i<Math.abs(diff);i++)await tap(pad2,diff<0?'#left':'#right');
+    assert.ok(await tv.evaluate(()=>window.tutu.tree.correct));
+    await tap(pad2,'#paw');
+  }
+  await until(()=>window.tutu.paths.location==='map'&&window.tutu.paths.stars.size===3);
+  await shot('stars');
+  step('three paths completed including sneeze and retry');
   await tv.reload();
-  await until(() => window.tutu);
-  await tv.waitForTimeout(500);
-  assert.ok(await tv.locator('#join').isHidden());
-  // Start away from the apples so a slow reload cannot enter the basket game.
-  await pad2.down(1, '#left');
-  await until(() => window.tutu.x < 340);
-  await pad2.up(1);
-  step('reloading the TV keeps the pad');
-
+  await until(()=>window.tutu?.paths?.stars.size===3);
+  await pad2.page.waitForSelector('#cover',{state:'hidden'});
+  await visit(pad2,0);
+  await tap(pad2,'#home');
+  await until(()=>window.tutu.paths.location==='map');
+  step('saved stars, replay, home and pad survive TV reload');
   await tv.bringToFront();
   await tv.keyboard.down('ArrowRight');
-  await until(() => window.tutu.facing === 1 && window.tutu.speed > 0);
+  await until(()=>window.tutu.paths.selected===1);
   await tv.keyboard.up('ArrowRight');
   step('desktop arrows work on the TV page');
 

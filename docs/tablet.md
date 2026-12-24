@@ -5,7 +5,7 @@ Section 4 of the original adventure plan, kept here as a design backlog. The TV 
 ## One player
 
 - [x] Steer Tutu and use the glowing paw. Reuse the arrows to catch apples.
-- [ ] Trace a letter. Drawing an A unlocks an enchanted door.
+- [x] Trace a letter. Drawing an A unlocks an enchanted door.
 - [ ] Pick and combine ingredients for the royal birthday party.
 - [ ] Sweep a magical torch around a dark cave.
 - [ ] Arrange shapes to repair a coral reef.

@@ -1,20 +1,40 @@
-export const foods = ['banane', 'melone', 'nuss'] as const;
-export const letters = ['B', 'M', 'N'] as const;
+export const foods = ['banane', 'melone', 'nuss', 'apfel', 'erdbeere', 'kirsche', 'zitrone'] as const;
+export const letters = ['B', 'M', 'N', 'A', 'E', 'K', 'Z'] as const;
 const rounds = [
   { goal: 1, ask: 'maus', length: 4.5 },
   { goal: 0, ask: 'baer', length: 4.2 },
   { goal: 2, ask: 'nase', length: 4.2 },
+  { goal: 3, ask: 'affe', length: 4.2 },
+  { goal: 4, ask: 'esel', length: 4.2 },
+  { goal: 5, ask: 'katze', length: 4.2 },
+  { goal: 6, ask: 'zebra', length: 4.2 },
 ] as const;
 export type TreeCue =
   (typeof foods)[number] | (typeof rounds)[number]['ask'] | 'hunger' | 'hatschi' | 'lecker' | 'satt';
 
 export class Tree {
   private order = [...rounds];
+  private menus = [
+    [0, 1, 2],
+    [0, 1, 2],
+    [0, 1, 2],
+  ];
+  get menu() {
+    return this.menus[this.round]!;
+  }
   shuffle() {
-    for (let i = this.order.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [this.order[i], this.order[j]] = [this.order[j]!, this.order[i]!];
+    function mix<T>(a: T[]) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j]!, a[i]!];
+      }
+      return a;
     }
+    this.order = mix([...rounds]).slice(0, 3);
+    this.menus = this.order.map(({ goal }) => {
+      const other = mix(foods.map((_, i) => i).filter((i) => i !== goal));
+      return mix([goal, ...other.slice(0, 2)]);
+    });
   }
   phase: 'trail' | 'intro' | 'listen' | 'choose' | 'feed' | 'done' = 'trail';
   round = 0;
@@ -28,7 +48,8 @@ export class Tree {
     return this.phase !== 'trail' && this.phase !== 'done';
   }
   get target() {
-    return this.order[this.round]!;
+    const r = this.order[this.round]!;
+    return { ...r, letter: letters[r.goal], goal: this.menu.indexOf(r.goal) };
   }
   get correct() {
     return this.choice === this.target.goal;
@@ -59,7 +80,7 @@ export class Tree {
     if (this.phase === 'listen' && this.age >= this.target.length) {
       this.enter('choose');
       this.repeat = 11;
-      return foods[this.choice];
+      return foods[this.menu[this.choice]!];
     }
     if (this.ready) {
       if (moved) this.choice = Math.max(0, Math.min(2, this.choice + dir));
@@ -69,7 +90,7 @@ export class Tree {
       }
       if (moved) {
         this.repeat = this.age + 11;
-        return foods[this.choice];
+        return foods[this.menu[this.choice]!];
       }
       if (this.age >= this.repeat) {
         this.repeat = this.age + 13;

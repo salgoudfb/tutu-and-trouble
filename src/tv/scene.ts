@@ -1,3 +1,4 @@
+import {bindTrace} from '../shared/trace.ts';
 import { Woods, files } from './woods.ts';
 import Phaser from 'phaser';
 import type { Paw } from '../shared/protocol.ts';
@@ -64,6 +65,7 @@ export class Bridge extends Phaser.Scene {
     if (files.every(f => this.textures.exists(f))) {
       this.woods = new Woods(files.map(f => this.textures.get(f).getSourceImage() as HTMLImageElement));
       this.woods.init(this.world);
+      bindTrace(this.game.canvas,()=>this.world.paths?.location==='door'?this.world.trace:undefined,true);
       this.surface = this.textures.createCanvas('woodland', STAGE.width*this.options.scale,STAGE.height*this.options.scale)!;
       this.add.image(0,0,'woodland').setOrigin(0).setScale(1/this.options.scale);
       this.controls();
@@ -150,6 +152,10 @@ export class Bridge extends Phaser.Scene {
     const pressed = gate.takePress() || keyPress;
     const dir = keyed || gate.direction(performance.now());
     if (this.woods) {
+      if(gate.ink){
+        if(this.world.paths?.location==='door')this.world.trace.merge(gate.ink);
+        gate.ink=undefined;
+      }
       if(gate.takeHome())this.woods.back(this.world,dir,false);
       else this.woods.advance(this.world,elapsed,dir,pressed);
     }

@@ -104,7 +104,7 @@ try {
     for(let i=0;i<Math.abs(index-start);i++)await tap(p,index<start?'#left':'#right');
     assert.equal(await tv.evaluate(()=>window.tutu.paths.selected),index);
     await tap(p,'#paw');
-    await until(i=>window.tutu.paths.location===['apples','tree','bridge'][i],index);
+    await until(i=>window.tutu.paths.location===['apples','tree','bridge','door'][i],index);
   }
   const shot=path=>tv.screenshot({path:'shots/'+path+'.png',style:'#stats,#sound{display:none!important}'});
   async function collect(controller) {
@@ -112,18 +112,43 @@ try {
     await until(()=>window.tutu.apples.count===1);
     await tv.waitForTimeout(1100);
     await tv.screenshot({path:'shots/apples.png',style:'#stats,#sound{display:none!important}'});
-    for(let n=1;n<5;n++){
-      const {x,basket}=(await world()).apples;
+    while(await tv.evaluate(()=>window.tutu.apples.phase==='catch')){
+      const {x,basket,count:n}= (await world()).apples;
+      if(await tv.evaluate(()=>window.tutu.apples.final)){
+        await tv.waitForTimeout(2100);await shot('choice');
+      }
       await controller.down(4,x>basket?'#right':'#left');
       await until(n=>window.tutu.apples.count>n || Math.abs(window.tutu.apples.x-window.tutu.apples.basket)<65,n);
       await controller.up(4);
       await until(n=>window.tutu.apples.count>n,n);
     }
     await until(()=>window.tutu.paths.stars.has('apples')&&window.tutu.paths.location==='map');
-    step('five apples with the arrow buttons');
+    step('random target with grouped apples');
   }
   await tv.keyboard.press('Shift');
   await shot('paths');
+  await visit(pad,3);
+  const canvas=pad.page.locator('#trace');
+  await canvas.waitFor({state:'visible'});
+  await shot('door');
+  const box=await canvas.boundingBox();
+  const finger=await pad.context.newCDPSession(pad.page);
+  for(const path of [[[70,338],[200,62],[330,338]],[[123,227],[277,227]]]){
+    for(const [i,[x,y]] of path.entries()){
+      await finger.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:box.x+x*box.width/400,y:box.y+y*box.height/400,id:3}]});
+      await tv.waitForTimeout(150);
+    }
+    await finger.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    if(path.length===3){
+      await until(()=>window.tutu.trace.beads.some(b=>b.lit));
+      assert.equal(await tv.evaluate(()=>window.tutu.trace.done),false);
+      await pad.page.reload();await canvas.waitFor({state:'visible'});
+    }
+  }
+  await until(()=>window.tutu.trace.celebration>1);
+  await shot('magic');
+  await until(()=>window.tutu.paths.stars.has('door'));
+  step('touch letter, resume halfway and open the magic door');
   await collect(pad);
   await visit(pad,2);
   await pad.down(4,'#left');
@@ -193,17 +218,27 @@ try {
 
   for (let round = 0; round < 2; round++) {
     if(round)await visit(pad2,2);
-    await pad2.down(1, '#right');
-    await until(() => window.tutu.paw === 'find');
-    await pad2.up(1);
-    await pad2.page.waitForSelector('#paw.lit:not(.again)');
-    await tv.waitForTimeout(300);
-    if (!round) {
-      await tv.screenshot({ path: 'shots/5-found-log.png' });
-      await pad2.page.screenshot({ path: 'shots/pad-paw-lit.png' });
+    const index=await tv.evaluate(()=>window.tutu.hide);
+    const go=async goal=>{
+      for(let attempt=0;attempt<3;attempt++){
+      if(await tv.evaluate(x=>Math.abs(window.tutu.x-x)<310,goal))break;
+      const dir=await tv.evaluate(x=>Math.sign(x-window.tutu.x),goal);
+      if(dir){
+        await pad2.down(1,dir===1?'#right':'#left');
+        await until(([x,d])=>(x-window.tutu.x)*d<130,[goal,dir]);
+        await pad2.up(1);await tv.waitForTimeout(320);
+      }
+      }
+      const position=await tv.evaluate(()=>[window.tutu.paw,window.tutu.x,window.tutu.spot,window.tutu.paths.location,window.tutu.stage]);
+      assert.equal(position[0],'find',JSON.stringify({goal,position}));
+      await tap(pad2,'#paw');
+    };
+    if(!round){
+      await shot('search');
+      await go(index===0?2200:1000);
+      assert.equal(await tv.evaluate(()=>window.tutu.inspected.size),1);
     }
-    await pad2.down(2, '#paw');
-    await pad2.up(2);
+    await go([1000,2200,3170][index]);
     await until(() => window.tutu.stage === 'found' && window.tutu.stageTime > 1.1);
     if (!round) await tv.screenshot({ path: 'shots/6-reveal.png' });
     await until(()=>window.tutu.paths.location==='map'&&window.tutu.paths.stars.has('bridge'));
@@ -224,11 +259,11 @@ try {
     assert.ok(await tv.evaluate(()=>window.tutu.tree.correct));
     await tap(pad2,'#paw');
   }
-  await until(()=>window.tutu.paths.location==='map'&&window.tutu.paths.stars.size===3);
+  await until(()=>window.tutu.paths.location==='map'&&window.tutu.paths.stars.size===4);
   await shot('stars');
-  step('three paths completed including sneeze and retry');
+  step('four paths completed including sneeze and retry');
   await tv.reload();
-  await until(()=>window.tutu?.paths?.stars.size===3);
+  await until(()=>window.tutu?.paths?.stars.size===4);
   await pad2.page.waitForSelector('#cover',{state:'hidden'});
   await visit(pad2,0);
   await tap(pad2,'#home');

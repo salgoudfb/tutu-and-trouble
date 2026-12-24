@@ -1,4 +1,5 @@
 const speech = {
+  affe:1,esel:1,katze:1,zebra:1,apfel:1,erdbeere:1,kirsche:1,zitrone:1,sechs:1,sieben:1,acht:1,neun:1,zehn:1,fehlen:1,zuviel:1,
   hunger: 1,
   maus: 1,
   baer: 1,

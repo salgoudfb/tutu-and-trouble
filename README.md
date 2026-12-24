@@ -4,7 +4,7 @@ A plush monster ballerina, fourteen mischievous babies and a tablet that can sen
 
 A cooperative adventure for early learners. A phone or tablet joins the TV by scanning a QR code. Children can play without reading. A wrong guess should earn a funny reaction and another go.
 
-**Current milestone — The Whispering Woods.** Help a hedgehog catch five apples, cross the wooden bridge, feed a hungry oak and find a yellow baby trying very hard to hide an enormous orange tuft behind some moss.
+**Current milestone — The Whispering Woods.** Choose between counting apples, feeding an oak, playing hide-and-seek and opening a letter door.
 
 Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The illustrated woods are the default. The longer adventure in the brief is still in development.
 
@@ -12,17 +12,20 @@ Start with the [progress board](PROGRESS.md), the [implementation brief](docs/fi
 
 ## First play
 
-Use left and right to move the glowing trail between destinations. Press the pink paw (space or Enter on a keyboard) to set off. All three paths are open from the start. Use the small house on the controller or Escape to leave an activity early.
+Use left and right to move the glowing trail between destinations. Press the pink paw (space or Enter on a keyboard) to set off. All destinations are open. At the baby icon press right again to run to the next clearing. The dots show which clearing you are in. Press left there to return. Use the small house on the controller or Escape to leave an activity early.
 
 Finishing returns Tutu to the clearing. Gold stars mark completed paths and stay visible on repeat visits. Only the completed path names are saved, in the TV browser's local storage for this site. A different preview URL or browser starts fresh. If storage is unavailable, stars last until reload.
 
 Press a key on the TV or select **Enable sound** if the browser blocks audio. A gesture on the phone cannot unlock the TV speakers.
 
-- **Apple** — The first catch demonstrates the basket. Use the arrows to catch the rest and hear the hedgehog count in German. After an attempt, the water helps bring a missed apple within reach.
-- **Oak** — Listen for M wie Maus, B wie Bär and N wie Nase in varying order. When the paw lights, tap an arrow to hear a food name, then press the paw to feed the oak. The pictures have no answer labels. A sneeze returns a wrong choice and adds a hint.
-- **Baby** — Follow glowing tracks across the bridge, jump with the paw and press it beside the hollow to find the baby.
+- **Apple** — The first catch demonstrates the basket. Collect groups of one to three towards a target from 5 to 10. The hedgehog says the new total in German. Near the end choose between two groups. Extra apples bounce back, a smaller catch still counts and there is no timeout.
+- **Oak** — Three different questions per visit from A, B, E, K, M, N and Z. Listen to the example, use the arrows to hear each food name and press the paw to feed the oak. Each menu has exactly one match.
+- **Baby** — Follow the tracks and watch for a tuft. Move close to a question mark and press the pink paw. Two spots hide butterflies. The baby can be in either mushroom patch or the hollow.
+- **Letter door** — Trace the illuminated guide on the phone or tablet. On the static preview, drag a mouse or finger directly on the TV canvas. Start with A, then try E, K, M, N and Z on later visits. Cover most of each stroke in any order to open the door.
 
-![The hungry oak asking for M](docs/hungry-tree.jpg)
+![Tracing an A in the lantern clearing](docs/door.jpg)
+
+The phone and TV exchange a bounded string of lit guide points. A controller reload during the game restores the trace from the TV. No handwriting or pointer coordinates are stored.
 
 ## Run it
 
@@ -63,7 +66,7 @@ Open the TV page at that same address or at `localhost`. Other addresses are ref
 ## How it fits together
 
 - `src/tv` owns the game. `world.ts` tracks movement and the reveal. `apples.ts` handles catches and assistance. `paths.ts` tracks choices and stars. `clearing.ts`, `woods.ts`, `glade.ts` and `river.ts` paint the four views. The original placeholder scene remains available with `?classic`.
-- `src/pad` reports which buttons are held, and nothing else.
+- `src/pad` reports buttons and lit letter points.
 - `src/server` serves the pages, pairs one pad with one TV and passes input on. It keeps nothing on disk.
 - A code works once and for at most two minutes. After a Wi-Fi blip or reload the same pad returns by itself until another pad is paired.
 
@@ -83,7 +86,7 @@ Do not forward the port on the router. The game has no login beyond the pairing 
 
 | Chapter | Play | Learning |
 | --- | --- | --- |
-| Whispering Woods | Rescue apples and wake a hungry tree | Counting and German initial sounds |
+| Whispering Woods | Count apples, feed the oak, find the baby and trace letters | Counting and German initial sounds |
 | Kingdom of Cake | Feed a royal birthday party | Quantities and addition |
 | Rainbow Isles | Repair colourful trails | Patterns |
 | Tick-Tock Town | Route little trains | Sequencing |

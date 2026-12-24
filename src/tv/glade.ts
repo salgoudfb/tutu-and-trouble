@@ -1,4 +1,4 @@
-import { letters, type Tree } from './tree.ts';
+import { type Tree } from './tree.ts';
 const { sin, cos, PI } = Math;
 const unit = (x: number) => Math.max(0, Math.min(1, x));
 
@@ -10,6 +10,8 @@ export function glade(
   paw: (c: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) => void,
   smile: HTMLImageElement,
   voice: number,
+  apple: HTMLImageElement,
+  snacks: HTMLImageElement,
 ) {
   c.save();
   c.scale(c.canvas.width / 1280, c.canvas.height / 720);
@@ -54,7 +56,23 @@ export function glade(
     c.save();
     c.translate(x, y);
     c.rotate(angle);
-    c.drawImage(food, i * 724, 0, 724, 724, -size / 2, -size / 2, size, size);
+    const index = g.menu[i]!;
+    if (index === 3) c.drawImage(apple, 385, 0, 490, 530, -size / 2, -size / 2, size, size);
+    else {
+      const sheet = index < 3 ? food : snacks;
+      const cell = sheet.width / 3;
+      c.drawImage(
+        sheet,
+        (index < 3 ? index : index - 4) * cell,
+        0,
+        cell,
+        sheet.height,
+        -size / 2,
+        -size / 2,
+        size,
+        size,
+      );
+    }
     c.restore();
   }
   for (let i = 0; i < 32; i++)
@@ -70,7 +88,7 @@ export function glade(
   if (g.phase !== 'intro') {
     const y = 125 + 5 * sin(t * 2);
     for (let j = 0; j < 3; j++) disk(425 - 46 * j, y + 135 - 35 * j, 9 + j * 4, '#fff0c6');
-    badge(260, y, 80 + 3 * sin(t * 3), letters[g.target.goal]!, true);
+    badge(260, y, 80 + 3 * sin(t * 3), g.target.letter, true);
   }
   for (let i = 0; i < 3; i++) {
     const x = 323 + i * 317,

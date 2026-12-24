@@ -1,3 +1,4 @@
+import {bindTrace,isInk,Trace} from '../shared/trace.ts';
 import { CLOSE, parseJson, type Paw, REPEAT_MS, type ToPad } from '../shared/protocol.ts';
 import { type Control, Held } from './held.ts';
 
@@ -76,7 +77,29 @@ function connect() {
   };
 }
 
+const board=document.querySelector<HTMLCanvasElement>('#trace')!;
+const pad=document.getElementById('pad')!;
+let guide:Trace|undefined;
+let confirmed='';
+let lastInk=0;
+bindTrace(board,()=>guide);
+setInterval(()=>{
+ if(!guide)return;
+ const ctx=board.getContext('2d')!;
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,400,400);
+ guide.time+=.05;guide.paint(ctx);
+ const ink=guide.code;
+ if(ink!==confirmed&&joined&&ws?.readyState===WebSocket.OPEN&&ws.bufferedAmount<1000&&performance.now()-lastInk>48){
+   lastInk=performance.now();
+   ws.send(JSON.stringify({seq:seq++,x:0,act:false,ink}));
+ }
+},50);
 function light(paw: Paw) {
+ if(isInk(paw)){
+   if(!guide||guide.letter!==paw[4]){held.clear();refresh();guide=new Trace(paw[4]!)}
+   confirmed=paw;guide.merge(paw);board.hidden=false;pad.style.display='none';return;
+ }
+ guide=undefined;board.hidden=true;pad.style.display='';
   buttons.paw.classList.toggle('lit', paw !== 'off');
   buttons.paw.classList.toggle('again', paw === 'again');
 }

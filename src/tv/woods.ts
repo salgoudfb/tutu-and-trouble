@@ -1,3 +1,5 @@
+import { door } from './door.ts';
+import { Trace, alphabet } from '../shared/trace.ts';
 import { Paths, progressKey } from './paths.ts';
 import { clearing } from './clearing.ts';
 import { glade } from './glade.ts';
@@ -42,6 +44,8 @@ export const files = [
   'fruit.png',
   'paths.webp',
   'smile.webp',
+  'door.webp',
+  'snacks.webp',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();
@@ -87,6 +91,8 @@ export class Woods {
   private elapsed = 0;
   private foot = 0;
   private wait = 0;
+  private previousTarget = 0;
+  private previousLetter = '';
   private pics: Pic[];
   constructor(pics: Pic[]) {
     this.pics = pics;
@@ -116,14 +122,30 @@ export class Woods {
     if (p.location === 'map') {
       const stop = p.choose(dt, dir, press);
       if (!stop) return;
-      sound.water(stop !== 'tree');
+      sound.water(stop === 'bridge' || stop === 'apples');
+      if (stop === 'door') {
+        const pool = this.previousLetter ? alphabet.replace(this.previousLetter, '') : 'A';
+        this.previousLetter = pool[Math.floor(Math.random() * pool.length)]!;
+        w.trace = new Trace(this.previousLetter);
+      }
+      if (stop === 'bridge') w.hide = Math.floor(Math.random() * 3);
       if (stop === 'tree') {
         w.tree.shuffle();
         w.tree.start();
         sound.play('hunger');
       } else if (stop === 'apples') {
-        w.apples.start();
+        w.apples.start(this.previousTarget);
+        this.previousTarget = w.apples.target;
         sound.play('help');
+      }
+      return;
+    }
+    if (p.location === 'door') {
+      w.trace.time += dt;
+      if (w.trace.done) {
+        if (!w.trace.celebration) sound.play('find');
+        w.trace.celebration += dt;
+        if (w.trace.celebration > 3.5) this.back(w, dir, true);
       }
       return;
     }
@@ -142,12 +164,26 @@ export class Woods {
     this.elapsed = dir && dir === w.facing ? this.elapsed + Math.min(dt, 0.25) : 0;
     const boost =
       clamp((this.elapsed - 0.18) / 0.24) * (dir > 0 ? clamp((3000 - w.x) / 470) : clamp((w.x - 180) / 450));
+    // Brake promptly on release so a lit search spot stays in reach.
+    if (!dir && w.spot >= 0) w.speed = 0;
     w.update(dt, dir, press, 1.76 + boost * 2.99);
     if (w.stage === 'again') this.back(w, dir, true);
   }
   draw(c: Ctx, w: World, dt: number) {
     if (w.paths?.location === 'map') return clearing(c, w.paths, this.pics, paw);
-    if (w.tree.active) return glade(c, w.tree, this.pics[9]!, this.pics[10]!, paw, this.pics[12]!, sound.mouth());
+    if (w.paths?.location === 'door') return door(c, w.trace, this.pics);
+    if (w.tree.active)
+      return glade(
+        c,
+        w.tree,
+        this.pics[9]!,
+        this.pics[10]!,
+        paw,
+        this.pics[12]!,
+        sound.mouth(),
+        this.pics[8]!,
+        this.pics[14]!,
+      );
     if (w.apples.active) {
       c.fillStyle = '#242215';
       c.fillRect(0, 0, c.canvas.width, c.canvas.height);
@@ -304,19 +340,27 @@ export class Woods {
     const peek = clamp(0.53 + 0.62 * sin(t * 1.72)) * w.tuft;
     const age = w.stage === 'found' ? w.stageTime : 100;
     const pop = found ? clamp(age / 0.72) : 0;
-    const bx = 1412 - 24 * pop,
-      by = 459 - 77 * peek - 117 * pop - 99 * sin(Math.PI * pop) - (pop === 1 ? 10 * Math.abs(sin(4 * t)) : 0);
+    const bx =
+        w.hide === 2
+          ? 1412 - 24 * pop
+          : (w.hide === 0 ? 468 : 1000) + pop * (x < (w.hide === 0 ? 468 : 1000) ? 152 : -152),
+      by =
+        (w.hide === 2 ? 459 - 77 * peek - 117 * pop : 697 - 38 * sin(t * 3) - 210 * pop) -
+        99 * sin(Math.PI * pop) -
+        (pop === 1 ? 10 * Math.abs(sin(4 * t)) : 0);
     if (found && !this.seen) {
       sound.play('find');
       this.seen = true;
     }
-    c.save();
-    if (pop < 0.4) c.clip(this.hollow);
-    else shadow(1388, 534, 70 * pop);
-    c.translate(bx, by + 100);
-    c.rotate(0.06 * sin(t * 3));
-    c.drawImage(baby, -98, -100, 196, 196);
-    c.restore();
+    if (w.hide === 2) {
+      c.save();
+      if (pop < 0.4) c.clip(this.hollow);
+      else shadow(1388, 534, 70 * pop);
+      c.translate(bx, by + 100);
+      c.rotate(0.06 * sin(t * 3));
+      c.drawImage(baby, -98, -100, 196, 196);
+      c.restore();
+    }
     if (found) {
       for (let i = 0; i < 11; i++) {
         let p = clamp((age - i * 0.12) / 1.5);
@@ -446,6 +490,41 @@ export class Woods {
         sin(u * 3) * 0.52,
       );
     }
+    for (const [i, xx] of [468, 1000, 1377].entries()) {
+      if (i < 2) {
+        if (w.hide === i) {
+          c.save();
+          c.translate(bx, by + 20);
+          c.rotate(0.09 * sin(t * 3));
+          c.drawImage(baby, -89, -89, 178, 178);
+          c.restore();
+        }
+        sprite(205, 460, 505, 410, xx, 859, 259, 205, 0.035 * sin(t * 2 + i));
+      }
+      if (!found && !w.inspected.has(i)) {
+        const yy = (i === 2 ? 320 : 586) + 7 * sin(t * 3 + i);
+        dot(xx, yy, 32, '#ffe294');
+        dot(xx, yy, 28, '#17464b');
+        c.save();
+        c.textAlign = 'center';
+        c.font = 'bold 42px Georgia, serif';
+        c.fillStyle = '#fff3c1';
+        c.fillText('?', xx, yy + 14);
+        c.restore();
+      }
+      if (w.inspected.has(i))
+        sprite(
+          1050,
+          455,
+          545,
+          400,
+          xx + 55 * sin(t * 2),
+          (i === 2 ? 320 : 586) + 28 * sin(3 * t),
+          55,
+          50,
+          0.15 * sin(t * 6),
+        );
+    }
     sprite(205, 460, 505, 410, 238 - this.cam * 0.08, 852, 176, 145, 0.046 * sin(t * 1.8));
     sprite(205, 460, 505, 410, 1360 - this.cam * 0.1, 774, 140, 110, 0.06 * sin(t * 1.65 + 1));
     for (let i = 0; i < 54; i++) {
@@ -456,14 +535,15 @@ export class Woods {
     }
     c.globalAlpha = 1;
     if (w.paw !== 'off') {
-      const yy = found ? 248 : 339;
+      const marker = [468, 1000, 1377][w.spot] ?? 1377;
+      const yy = (w.spot === 2 ? 320 : 586) + 7 * sin(t * 3 + w.spot);
       c.save();
       c.shadowColor = '#773900';
       c.shadowBlur = 14;
-      dot(1377, yy, 43 + 3 * sin(t * 5), '#fff4c4');
+      dot(marker, yy, 43 + 3 * sin(t * 5), '#fff4c4');
       c.restore();
-      dot(1377, yy, 37, '#e97449');
-      paw(c, 1377, yy, 35, '#fff8df');
+      dot(marker, yy, 37, '#e97449');
+      paw(c, marker, yy, 35, '#fff8df');
     }
     c.restore();
 

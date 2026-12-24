@@ -1,3 +1,4 @@
+import { Trace } from '../shared/trace.ts';
 import type { Paths } from './paths.ts';
 import { Tree } from './tree.ts';
 import { Apples } from './apples.ts';
@@ -55,6 +56,13 @@ const approach = (value: number, target: number, step: number) =>
 
 export class World {
   paths?:Paths;
+  hide=2;
+  inspected=new Set<number>();
+  get spot(){
+    if(this.paths?.location!=='bridge')return -1;
+    return [1000,2200,3170].findIndex(x=>Math.abs(x-this.x)<475);
+  }
+  trace=new Trace();
   tree = new Tree();
   apples = new Apples();
   x: number = WORLD.start;
@@ -74,7 +82,9 @@ export class World {
 
   get paw(): Paw {
     if(this.paths?.location==='map')return this.paths.travel?'off':'find';
+    if(this.paths?.location==='door')return this.trace.code;
     if (this.tree.active) return this.tree.ready ? 'find' : 'off';
+    if(this.paths?.location==='bridge'&&this.stage==='hiding')return this.spot>=0&&!this.inspected.has(this.spot)?'find':'off';
     if (this.stage === 'hiding') return this.inReach ? 'find' : 'off';
     return this.stage === 'again' ? 'again' : 'off';
   }
@@ -96,6 +106,11 @@ export class World {
 
   private press() {
     const { paw } = this;
+    if(paw==='find'&&this.paths?.location==='bridge'&&this.spot!==this.hide){
+      this.inspected.add(this.spot);
+      this.hop=HOP_SECONDS;
+      return;
+    }
     if (paw === 'find') this.enter('found');
     if (paw === 'again') this.enter('leaving');
     // A press with nothing to find still earns a hop.
@@ -111,6 +126,7 @@ export class World {
     if (this.stage === 'found' && this.stageTime >= FOUND_SECONDS) this.enter('again');
     if (this.stage === 'leaving' && this.stageTime >= FADE_SECONDS) return this.restart();
 
+    if(this.paths?.location==='bridge'&&this.stage==='found'){this.speed=0;return;}
     const before = this.speed;
     this.speed = approach(before, direction * SPEED * speedFactor, ACCELERATION * dt * speedFactor);
     if (this.speed) this.facing = this.speed > 0 ? 1 : -1;

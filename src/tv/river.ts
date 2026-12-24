@@ -44,8 +44,9 @@ export function river(
     150,
     132,
   );
-  for (let i = 0; i < 5; i++) {
-    const x = 456 + 92 * i,
+  const slot = (i: number) => 640 + 86 * (i - (a.target - 1) / 2);
+  for (let i = 0; i < a.target; i++) {
+    const x = slot(i),
       y = 67;
     oval(x, y + 3, 39, 39, '#49240988');
     oval(x, y, 39, 39, '#ffdf95');
@@ -66,12 +67,18 @@ export function river(
   const p = a.progress,
     x = a.x + sin(t * 3) * 6 * (1 - p),
     y = 254 + 274 * p + bob;
-  if (!happy && (a.count === 0 || a.age > 0.65)) {
-    const r = 28 + 26 * p;
-    oval(x, y + r * 0.8, r * 1.12, 8, '#0e454c66');
-    oval(x, y + r * 0.84, r * 1.3, 10, '#fffad8ba', true);
-    apple(x, y, r);
-    if (a.count && Math.abs(a.x - bx) > 108) {
+  function group(cx: number, cy: number, n: number) {
+    const r = (28 + 26 * p) * (n === 1 ? 1 : 0.76);
+    oval(cx, cy + r * 0.8, r * n, 9, '#0e454c66');
+    oval(cx, cy + r * 0.84, r * n + 6, 10, '#fffad8ba', true);
+    for (let i = 0; i < n; i++) apple(cx + (i - (n - 1) / 2) * r * 1.78, cy, r);
+  }
+  if (!happy && (!a.count || a.age >= 0.99)) {
+    group(x, y, a.bunch);
+    if (a.final) {
+      group(a.other, y - 125 * sin(PI * Math.min(1, (3 - a.retry) * 0.95)), a.alternative);
+    }
+    if (a.count && (!a.final || a.hint) && Math.abs(a.x - bx) > 110) {
       const d = Math.sign(a.x - bx);
       c.save();
       c.translate(bx + d * (184 + sin(5 * t) * 8), by);
@@ -92,8 +99,11 @@ export function river(
     }
   }
   if (a.count) {
-    const u = Math.min(1, a.age * 1.65);
-    if (u < 1) apple(bx + (456 + 92 * (a.count - 1) - bx) * u, by - 36 - 466 * u - 100 * sin(u * PI), 52 - 21 * u);
+    for (let j = 0; j < a.last; j++) {
+      const u = Math.min(1, Math.max(0, (a.age - j * 0.12) * 1.6));
+      if (u < 1)
+        apple(bx + (slot(a.count - a.last + j) - bx) * u, by - 36 - 466 * u - 100 * sin(u * PI), 46 - 15 * u);
+    }
     for (let i = 0; i < 24; i++) {
       const k = (a.age + i * 0.013) % (happy ? 1.2 : 2);
       if (k > 0.85 || (!happy && a.age > 1)) continue;

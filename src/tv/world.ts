@@ -1,3 +1,4 @@
+import { Apples } from './apples.ts';
 /** The whole encounter as plain numbers, with no drawing. Distances are logical pixels on a 1920 x 1080 stage. */
 import type { Paw } from '../shared/protocol.ts';
 
@@ -22,9 +23,9 @@ export const TUTU_SCALE = 0.8;
 export const STRIDE_SOURCE_PX = 240;
 export const STRIDE = STRIDE_SOURCE_PX * TUTU_SCALE;
 const SPEED = STRIDE * 1.25;
-const ACCELERATION = SPEED / 0.15;
+const ACCELERATION = SPEED / 0.10;
 
-export const HOP_SECONDS = 0.55;
+export const HOP_SECONDS = 0.72;
 export const FADE_SECONDS = 0.6;
 const FOUND_SECONDS = 3.5;
 const MAX_STEP = 1 / 60;
@@ -51,6 +52,7 @@ const approach = (value: number, target: number, step: number) =>
   value < target ? Math.min(target, value + step) : Math.max(target, value - step);
 
 export class World {
+  apples = new Apples();
   x: number = WORLD.start;
   /** Signed speed along the ground. */
   speed = 0;
@@ -76,12 +78,12 @@ export class World {
   get walking() { return this.speed !== 0; }
 
   /** Advance by elapsed seconds. The result does not depend on the frame rate. */
-  update(elapsed: number, direction: number, pressed: boolean) {
+  update(elapsed: number, direction: number, pressed: boolean, speedFactor = 1) {
     if (pressed) this.press();
     let left = Math.min(Math.max(elapsed, 0), MAX_ELAPSED);
     while (left > 1e-9) {
       const dt = Math.min(left, MAX_STEP);
-      this.step(dt, direction);
+      this.step(dt, direction, speedFactor);
       left -= dt;
     }
   }
@@ -96,7 +98,7 @@ export class World {
 
   private enter(stage: Stage) { this.stage = stage; this.stageTime = 0; }
 
-  private step(dt: number, direction: number) {
+  private step(dt: number, direction: number, speedFactor: number) {
     this.time += dt;
     this.stageTime += dt;
     this.hop = Math.max(0, this.hop - dt);
@@ -104,7 +106,7 @@ export class World {
     if (this.stage === 'leaving' && this.stageTime >= FADE_SECONDS) return this.restart();
 
     const before = this.speed;
-    this.speed = approach(before, direction * SPEED, ACCELERATION * dt);
+    this.speed = approach(before, direction * SPEED * speedFactor, ACCELERATION * dt * speedFactor);
     if (this.speed) this.facing = this.speed > 0 ? 1 : -1;
     const along = ((before + this.speed) / 2) * dt;
     const x = this.x + along / Math.hypot(1, slope(this.x));

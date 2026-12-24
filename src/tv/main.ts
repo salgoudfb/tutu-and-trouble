@@ -1,3 +1,4 @@
+import {sound} from './sound.ts'; sound.listen();
 import Phaser from 'phaser';
 import { type FrameReport, summarise } from './frames.ts';
 import { PadGate } from './input.ts';
@@ -34,7 +35,7 @@ async function start() {
   });
   const scene = new Bridge({ scale, clips, placeholderFrames, gate, onPaw: (paw) => link.setPaw(paw) });
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: query.has('classic') ? Phaser.AUTO : Phaser.CANVAS,
     parent: 'stage',
     width: STAGE.width * scale,
     height: STAGE.height * scale,
@@ -65,7 +66,7 @@ function stats(scene: Bridge, game: Phaser.Game) {
     if (now - shown > 1_000) {
       shown = now;
       const renderer = game.renderer?.type === Phaser.WEBGL ? 'WebGL' : 'Canvas';
-      box.textContent = `${renderer} ${STAGE.width * scale} x ${height}, foot creep up to ${footCreep(placeholderFrames).toFixed(1)} px\nNow: ${text(summarise(intervals))}\nLast full minute: ${minute ? text(minute) : 'measuring'}`;
+      box.textContent = `${renderer} ${STAGE.width * scale} x ${height}${query.has("classic") ? ", foot creep up to " + footCreep(placeholderFrames).toFixed(1) + " px":""}\nNow: ${text(summarise(intervals))}\nLast full minute: ${minute ? text(minute) : 'measuring'}`;
     }
     requestAnimationFrame(tick);
   };

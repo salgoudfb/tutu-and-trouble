@@ -53,6 +53,10 @@ export function createGame({ config, publicDir, assetsDir, log = () => {}, qr = 
       if (path === '/') { res.writeHead(302, { ...HEADERS, Location: '/tv' }); return void res.end(); }
       if (path === '/health') return reply(200, 'application/json', '{"ok":true}');
       if (path === '/assets/manifest.json') return reply(200, 'application/json', JSON.stringify(manifest(assetsDir)));
+      if (['brook','jump','wood','step','find','help','eins','zwei','drei','vier','fuenf','danke'].some(n=>path==='/woods/'+n+'.mp3')) return reply(200,'audio/mpeg',readFileSync(join(publicDir,path)));
+      if (/^\/woods\/(?:(?:woods|friends|baby|jump|river|apples)\.png|(?:walk|run|idle)\.webp)$/.test(path)) {
+        return reply(200, path.endsWith('.png') ? 'image/png' : 'image/webp', readFileSync(join(publicDir, path)));
+      }
       const page = pages[path];
       if (page) return reply(200, page[1], readFileSync(join(publicDir, page[0])));
       const frame = /^\/assets\/tutu\/(idle|walk)\/(\d{3}\.png)$/.exec(path);

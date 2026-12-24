@@ -33,12 +33,18 @@ try {
   watch(tv, 'tv');
   await tv.goto(`${base}/tv?stats${res}`);
   const world = () => tv.evaluate(() => ({ ...window.tutu, paw: window.tutu.paw }));
-  const until = (fn, arg) => tv.waitForFunction(fn, arg, { timeout: 60_000 });
+  const until = async (fn, arg) => {
+    const deadline = Date.now()+60000;
+    while (!(await tv.evaluate(fn, arg))) {
+      if (Date.now()>deadline) throw Error('Timed out waiting for '+fn);
+      await tv.waitForTimeout(35);
+    }
+  };
 
   const scan = async () => {
     await tv.waitForSelector('#join:not([hidden])');
     await tv.waitForTimeout(300);
-    const shot = (await tv.screenshot()).toString('base64');
+    const shot = (await tv.locator('#code').screenshot()).toString('base64');
     const image = await tv.evaluate(async (b64) => {
       const img = new Image();
       img.src = `data:image/png;base64,${b64}`;
@@ -86,6 +92,29 @@ try {
   await late.context.close();
   step('the same code does not work twice');
 
+  async function collect(controller) {
+    await controller.down(4,'#right');
+    await until(()=>window.tutu.apples.phase==='catch');
+    await controller.up(4);
+    await until(()=>window.tutu.apples.count===1);
+    await tv.waitForTimeout(1100);
+    await tv.screenshot({path:'shots/apples.png',style:'#stats,#sound{display:none!important}'});
+    for(let n=1;n<5;n++){
+      const {x,basket}=(await world()).apples;
+      await controller.down(4,x>basket?'#right':'#left');
+      await until(n=>window.tutu.apples.count>n || Math.abs(window.tutu.apples.x-window.tutu.apples.basket)<65,n);
+      await controller.up(4);
+      await until(n=>window.tutu.apples.count>n,n);
+    }
+    await until(()=>window.tutu.apples.phase==='done');
+    step('five apples with the arrow buttons');
+  }
+  await tv.keyboard.press('Shift');
+  await collect(pad);
+  await pad.down(4,'#left');
+  await until(()=>window.tutu.x<300);
+  await pad.up(4);
+  await tv.waitForTimeout(350);
   let before = (await world()).x;
   await pad.down(1, '#right');
   await tv.waitForTimeout(900);
@@ -147,6 +176,7 @@ try {
   step('reloading the pad resumes without scanning');
 
   for (let round = 0; round < 2; round++) {
+    if(round)await collect(pad2);
     await pad2.down(1, '#right');
     await until(() => window.tutu.paw === 'find');
     await pad2.up(1);

@@ -4,9 +4,17 @@ A plush monster ballerina, fourteen mischievous babies and a tablet that can sen
 
 A cooperative adventure for early learners. A phone or tablet joins the TV by scanning a QR code. Children can play without reading. A wrong guess should earn a funny reaction and another go.
 
-**Current milestone — The Whispering Woods.** Walk Tutu across a wooden bridge and find a yellow baby trying very hard to hide an enormous orange tuft behind some moss.
+**Current milestone — The Whispering Woods.** Help a hedgehog catch five apples, cross the wooden bridge and find a yellow baby trying very hard to hide an enormous orange tuft behind some moss.
 
-Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The first encounter is playable with placeholder art.
+Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The illustrated woods are the default. The longer adventure in the brief is still in development.
+
+![The basket and the second apple in the brook](docs/apples.jpg)
+
+## First play
+
+Press a key on the TV or select **Enable sound** if the browser blocks audio. A gesture on the phone cannot unlock the TV speakers. Hold the right arrow to meet the hedgehog. The first apple lands in the basket on its own. Use the same arrows to slide the basket under each new apple. Take as long as you like. After an attempt, the water helps bring a missed apple within reach.
+
+Each catch fills one space and plays a German number. After the hedgehog says thanks, continue right. Tap the glowing paw beside the hollow to find the baby. The next glowing paw starts another round. Progress lasts for this play session and resets on TV reload.
 
 ## Run it
 
@@ -34,7 +42,7 @@ Open the TV page at that same address or at `localhost`. Other addresses are ref
 | --- | --- |
 | `?res=720` or `?res=540` | Lower resolution for slow TVs |
 | `?stats` | Frame timings on screen, with a summary of the last full minute |
-| `?frames=24` | Placeholder walk with 24 frames per stride instead of 12 |
+| `?classic&frames=24` | Placeholder walk with 24 frames per stride instead of 12 |
 
 ## Test
 
@@ -46,7 +54,7 @@ Open the TV page at that same address or at `localhost`. Other addresses are ref
 
 ## How it fits together
 
-- `src/tv` owns the game. `world.ts` holds every rule and position without any drawing, `scene.ts` draws it, `art.ts` paints the placeholders.
+- `src/tv` owns the game. `world.ts` tracks movement and the reveal. `apples.ts` handles catches and assistance. `woods.ts` and `river.ts` paint the two views. The original placeholder scene remains available with `?classic`.
 - `src/pad` reports which buttons are held, and nothing else.
 - `src/server` serves the pages, pairs one pad with one TV and passes input on. It keeps nothing on disk.
 - A code works once and for at most two minutes. After a Wi-Fi blip or reload the same pad returns by itself until another pad is paired.

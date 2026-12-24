@@ -1,3 +1,4 @@
+import { Woods, files } from './woods.ts';
 import Phaser from 'phaser';
 import type { Paw } from '../shared/protocol.ts';
 import * as art from './art.ts';
@@ -20,6 +21,8 @@ export interface SceneOptions {
 }
 
 export class Bridge extends Phaser.Scene {
+  private woods?: Woods;
+  private surface?: Phaser.Textures.CanvasTexture;
   readonly world = new World();
   private options: SceneOptions;
   private last: number | undefined;
@@ -45,6 +48,10 @@ export class Bridge extends Phaser.Scene {
   }
 
   preload() {
+    if (!location.search.includes('classic')) {
+      for (const file of files) this.load.image(file, '/woods/' + file);
+      return;
+    }
     this.load.on('loaderror', () => { /* create() falls back to the placeholder */ });
     for (const name of ['idle', 'walk'] as const) {
       for (let i = 0; i < this.options.clips[name]; i++) this.load.image(`real-${name}-${i}`, `/assets/tutu/${name}/${String(i).padStart(3, '0')}.png`);
@@ -54,6 +61,13 @@ export class Bridge extends Phaser.Scene {
   create() {
     const camera = this.cameras.main;
     camera.setOrigin(0, 0).setZoom(this.options.scale);
+    if (files.every(f => this.textures.exists(f))) {
+      this.woods = new Woods(files.map(f => this.textures.get(f).getSourceImage() as HTMLImageElement));
+      this.surface = this.textures.createCanvas('woodland', STAGE.width*this.options.scale,STAGE.height*this.options.scale)!;
+      this.add.image(0,0,'woodland').setOrigin(0).setScale(1/this.options.scale);
+      this.controls();
+      return;
+    }
     this.clips = { idle: this.clip('idle'), walk: this.clip('walk') };
 
     // Always full size: a part-filled last column would show once stretched across the screen.
@@ -115,9 +129,13 @@ export class Bridge extends Phaser.Scene {
     }
     this.fade = this.add.rectangle(0, 0, STAGE.width, STAGE.height, 0x2b2440).setOrigin(0).setScrollFactor(0);
 
+    this.controls();
+    camera.scrollX = this.cameraTarget();
+  }
+
+  private controls() {
     const codes = Phaser.Input.Keyboard.KeyCodes;
     this.keys = this.input.keyboard!.addKeys({ left: codes.LEFT, right: codes.RIGHT, a: codes.A, d: codes.D, space: codes.SPACE, enter: codes.ENTER }) as typeof this.keys;
-    camera.scrollX = this.cameraTarget();
   }
 
   override update(time: number) {
@@ -129,9 +147,16 @@ export class Bridge extends Phaser.Scene {
     const keyed = Number(right.isDown || d.isDown) - Number(left.isDown || a.isDown);
     const keyPress = [space, enter].filter((key) => Phaser.Input.Keyboard.JustDown(key)).length > 0;
     const pressed = gate.takePress() || keyPress;
-    this.world.update(elapsed, keyed || gate.direction(performance.now()), pressed);
+    const dir = keyed || gate.direction(performance.now());
+    if (this.woods) this.woods.advance(this.world,elapsed,dir,pressed);
+    else this.world.update(elapsed, dir, pressed);
 
     if (this.world.paw !== this.lastPaw) this.options.onPaw((this.lastPaw = this.world.paw));
+    if (this.woods && this.surface) {
+      this.woods.draw(this.surface.getContext(), this.world, Math.min(elapsed,.25));
+      this.surface.refresh();
+      return;
+    }
     this.draw(Math.min(elapsed, 0.25));
   }
 

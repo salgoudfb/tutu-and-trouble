@@ -92,6 +92,14 @@ Open the TV page at that same address or at `localhost`. Other addresses are ref
 - `src/server` serves the pages, pairs one pad with one TV and passes input on. It keeps nothing on disk.
 - A code works once and for at most two minutes. After a Wi-Fi blip or reload the same pad returns by itself until another pad is paired.
 
+## Android TV
+
+The APK is a fullscreen launcher. Deploy the game on Ghostwater first (see below). Test the server from your phone by opening `http://<LAN-IP>:8090/tv` and checking for a QR code. The static `/tv.html` preview only supports solo play. Pairing needs the Node server for the TV, controller and WebSocket on one origin.
+
+Sideload the APK on Android TV with an up-to-date System WebView. Open Tutu & Trouble, enter the same private IPv4 address without a scheme or path, and choose Play. Include `:port` only if you changed the default 8090. The TV remembers the address. Scan the code with the phone camera on the same home network. Back returns through the maps to setup, then exits. The 720p game loads from the server at launch, so game updates only require rebuilding the container.
+
+To build the launcher on Linux, install JDK 17, zip, Android platform 35 and Build Tools 35.0.1. Set `ANDROID_HOME`, `TUTU_KEYSTORE` (absolute path to a private single-key keystore) and `TUTU_PASSWORD` (same password for key and store). Run `android-tv/build.sh`. Keep the key outside the repo and reuse it for upgrades. The signed APK is written to `out/`.
+
 ## Ghostwater
 
 `Dockerfile` and `compose.yaml` follow the household host's conventions. **Nothing is deployed yet.** Before the first deployment:

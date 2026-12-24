@@ -14,27 +14,54 @@ const code = document.getElementById('code') as HTMLImageElement;
 const gate = new PadGate();
 window.addEventListener('keydown',e=>{if(e.key==='Escape')gate.home()});
 
+const preview = location.pathname.endsWith('/tv.html');
+const pair = document.getElementById('pair')!;
+const button = document.getElementById('pairButton')!;
+const help = document.getElementById('help')!;
+button.onclick = () => {
+  help.hidden = !help.hidden;
+  button.setAttribute('aria-expanded', String(!help.hidden));
+  button.blur();
+};
+if (!preview) {
+  button.textContent = 'Connecting to controller server…';
+  help.textContent = 'Check that Ghostwater is running and open the TV at the configured home address. The scan code will appear automatically.';
+}
+pair.hidden = false;
+let scene: Bridge | undefined;
+Object.assign(window, { tutuBack() {
+  if (!help.hidden) { button.click(); return true; }
+  const paths = scene?.world.paths;
+  if (!paths || paths.location === 'islands') return false;
+  gate.home();
+  return true;
+} });
+
 async function start() {
   const clips = await fetch('/assets/manifest.json').then((r) => r.json()).catch(() => ({ idle: 0, walk: 0 }));
-  const link = new Link({
+  const link = preview ? undefined : new Link({
     message(m) {
       if (m.t === 'input') gate.receive(m, performance.now());
       if (m.t === 'qr') {
+        pair.hidden = true;
         code.src = `data:image/svg+xml,${encodeURIComponent(m.svg)}`;
         card.hidden = false;
       }
       if (m.t === 'pad') {
         gate.reset();
-        if (m.on) card.hidden = true;
+        if (m.on) { card.hidden = true; pair.hidden = true; }
       }
     },
-    down() {
+    down(final) {
+      pair.hidden = false;
+      button.textContent = final ? 'Session moved · Reload to reconnect' : 'Reconnecting controller…';
+      if (final) button.onclick = () => location.reload();
       // The code on screen belongs to a lost connection, so do not invite anyone to scan it.
       gate.reset();
       card.hidden = true;
     },
   });
-  const scene = new Bridge({ scale, clips, placeholderFrames, gate, onPaw: (paw) => link.setPaw(paw) });
+  scene = new Bridge({ scale, clips, placeholderFrames, gate, onPaw: (paw) => link?.setPaw(paw) });
   const game = new Phaser.Game({
     type: query.has('classic') ? Phaser.AUTO : Phaser.CANVAS,
     parent: 'stage',

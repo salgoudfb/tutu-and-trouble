@@ -56,3 +56,9 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 - [x] Keep a 48 × 80 palette grid in the live room, with no disk storage. Restore the current colours on a controller reload. Undo history is local to the drawing device.
 - [x] Check desktop drawing and simulated QR pairing, touch painting, undo, reconnect, launch and completion.
 - [ ] Try the brush size, launch button and animation on the family tablet and TV.
+
+## Android TV
+
+- [x] Build and verify signed Leanback launcher with remembered server address, retry and Back navigation.
+- [x] Scan a rendered QR in Chromium, pair a touch browser, return to islands and verify solo preview help.
+- [ ] Test installation, remote input, audio, drawing and reconnect on a physical Android TV with Ghostwater.

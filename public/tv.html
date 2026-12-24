@@ -19,11 +19,21 @@
   #code { width: calc(23 * var(--u)); height: calc(23 * var(--u)); }
   #join svg { width: calc(9 * var(--u)); height: calc(5 * var(--u)); }
   #stats { pointer-events:none; position: fixed; left: 0; bottom: 0; margin: 0; padding: 8px 14px; background: rgba(0,0,0,.75); color: #fff; font: 16px/1.5 monospace; }
+  #pair { position:fixed; right:2vw; top:2vh; max-width:90vw; color:#fff5da; font: 600 clamp(14px,1.4vw,25px)/1.4 sans-serif; }
+  #pair button, #help { background:#103638f5; color:inherit; border:2px solid #ffdc94; border-radius:1em; padding:.55em 1em; font:inherit; }
+  #pair button { cursor:pointer; float:right; }
+  #help { clear:both; max-width:22em; padding:1em; }
+  #join { font:600 calc(1.5 * var(--u)) sans-serif; color:#103638; }
 </style>
 </head>
 <body>
 <div id="stage"></div>
+<div id="pair" hidden>
+  <button id="pairButton" aria-controls="help" aria-expanded="false">Solo preview · Pair a phone?</button>
+  <div id="help" hidden>This preview supports keyboard and touch. For phone controls, open Tutu &amp; Trouble on your TV or visit Ghostwater’s game address ending in /tv. Connect your phone to the same home network and scan the code on the TV.</div>
+</div>
 <div id="join" hidden>
+  Scan to play
   <img id="code" alt="Scan with a phone or tablet to play">
   <svg viewBox="0 0 90 50" fill="none" stroke="#2b2440" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect x="34" y="4" width="24" height="42" rx="5"/><path d="M43 39h6M20 32V18M14 24l6-6 6 6M72 32V18M66 24l6-6 6 6"/>

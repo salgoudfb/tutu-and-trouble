@@ -26,9 +26,9 @@ All eight woodland games are open. Choose a picture with the arrows and paw or c
 
 ![Six activities in Whispering Woods](docs/paths.jpg)
 
-**Mushroom Orchestra** is the seventh path. Listen to the two singing mushrooms and tap their pictures in order. Each success adds one note, up to four. A mistake repeats the phrase without a time limit. Press the curved arrow to hear it again. Desktop players can use 1–4 and Space.
+**Mushroom Orchestra** is the seventh path. Listen to the two singing mushrooms and tap their pictures in order. Play ten levels, two each at lengths two through six. Every second level introduces a fresh sequence. A mistake repeats the phrase without a time limit. Press the curved arrow to hear it again. Desktop players can use 1–4 and Space.
 
-**Zauberwörter** is the ABC path. Spell the word you hear with the big alphabet keys. The curved arrow repeats it, backspace erases one letter and the tick checks an attempt. A correct word celebrates automatically. A physical keyboard also works. The game stores completion stars only. The public prompts are generic German words. Keep personal word lists and recordings outside version control.
+**Zauberwörter** is the ABC path. Spell five different words you hear with the big alphabet keys. The curved arrow repeats it, backspace erases one letter and the tick checks an attempt. A correct word celebrates automatically. A physical keyboard also works. The game stores completion stars only. The public prompts are generic German words. Keep personal word lists and recordings outside version control.
 
 After the celebration, press the paw for another round (Nochmal), or move right and press it for home (Zurück). You can also click either symbol. Gold stars mark completed paths and stay visible on repeat visits. Only the completed path names are saved, in the TV browser's local storage for this site. A different preview URL or browser starts fresh. If storage is unavailable, stars last until reload.
 

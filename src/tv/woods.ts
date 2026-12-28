@@ -161,7 +161,9 @@ export class Woods {
       return;
     }
     if(w.lesson){
-      if(w.lesson.tick(dt,sound.lesson))this.back(w,dir,true);
+      const finished=w.lesson.tick(dt,sound.lesson);
+      if(w.lesson.kind==='spell')this.previous.spell=w.lesson.word;
+      if(finished)this.back(w,dir,true);
       return;
     }
     if (w.wings) {

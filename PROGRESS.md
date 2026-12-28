@@ -69,3 +69,8 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 - [x] Show all eight paths, including a four-singer echo game and a spoken spelling game.
 - [x] Check QR pairing, retry, all three musical rounds, controller reload and doubled letters in Chromium.
 - [ ] Check timing, audibility and finger reach on a physical tablet and TV.
+
+## 07 • Longer sessions
+
+- [x] Five distinct spelling words per game and ten orchestra levels, with progress stars on the TV.
+- [x] Replace drawn-out spelling prompts with spoken German sentences. Optional numbered WAV recordings in assets/voices replace individual prompts on the LAN.

@@ -72,6 +72,14 @@ export function showLesson(c:C,g:Lesson,p:HTMLImageElement[]){
     }
     button(c,640,630,116,76,'#20425a');repeat(c,640,630);
   }
+  const gap=g.total>5?31:38;
+  const mid=1072;
+  button(c,mid,95,gap*g.total+22,58,'#123745');
+  for(let i=0;i<g.total;i++){
+    const x=mid+gap*(i-(g.total-1)/2);
+    if(i<g.round+Number(happy))star(c,x,95,11);
+    else disc(c,x,95,i===g.round?9:5,i===g.round?'#ffcd68':'#ffedc79c');
+  }
   if(happy)for(let i=0;i<24;i++)star(c,50+i*51,710-((2.2-g.wait)*360+i*63)%720,7+i%6);
   c.restore();
 }

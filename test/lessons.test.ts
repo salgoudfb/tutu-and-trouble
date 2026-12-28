@@ -28,7 +28,7 @@ test('a mistake preserves the correct prefix without supplying the next letter',
   game.key('erase',silent);
   assert.equal(game.typed,'M');
 });
-test('a wrong tap repeats the same phrase and each round adds one beat',()=>{
+test('a wrong tap repeats the same phrase and ten levels grow from two to six beats',()=>{
   const g=new Lesson('echo');
   const first=g.notes.slice();
   function listen(){
@@ -40,13 +40,13 @@ test('a wrong tap repeats the same phrase and each round adds one beat',()=>{
   listen();
   g.key(String((first[0]!+1)%4),silent);
   assert.equal(g.phase,'retry');
-  for(let n=2;n<=4;n++){
+  for(let n=0;n<10;n++){
     listen();
-    assert.deepEqual(g.notes.slice(0,2),first);
-    assert.equal(g.notes.length,n);
+    if(n===0)assert.deepEqual(g.notes,first);
+    assert.equal(g.notes.length,2+Math.floor(n/2));
     for(const note of g.notes)g.key(String(note),silent);
     assert.equal(g.phase,'cheer');
-    assert.equal(g.tick(2.3,silent),n===4);
+    assert.equal(g.tick(2.3,silent),n===9);
   }
 });
 test('protocol bounds letter input, preserves fast taps and rejects duplicate packets',()=>{
@@ -58,4 +58,20 @@ test('protocol bounds letter input, preserves fast taps and rejects duplicate pa
   assert.equal(asInput({seq:3,x:0,act:false,key:'XX'})!.key,undefined);
   assert.ok(asTvMessage({t:'paw',paw:'echo:p4'}));
   assert.equal(asTvMessage({t:'paw',paw:'spell:AAAAAAAAA'}),undefined);
+});
+
+test('spelling celebrates five different words before the replay menu',()=>{
+  for(let run=0;run<50;run++){
+    const game=new Lesson('spell');
+    game.tick(.3,silent);
+    const seen=new Set<number>();
+    for(let i=0;i<5;i++){
+      assert.equal(game.round,i);
+      assert.equal(game.typed,'');
+      seen.add(game.word);
+      for(const key of words[game.word]![0]!)game.key(key,silent);
+      assert.equal(game.tick(2.3,silent),i===4);
+    }
+    assert.equal(seen.size,5);
+  }
 });

@@ -40,6 +40,7 @@ class ForestAudio {
   private nearWater = false;
   private started = 0;
   private speaking = 0;
+  private localWords=new Map<number,AudioBuffer>();
   private nextVoice?:number;
   lesson = (kind:'note'|'voice'|'stop', value:number) => {
     if(kind==='stop')return this.stopLine();
@@ -51,16 +52,18 @@ class ForestAudio {
       return;
     }
     const src=ctx.createBufferSource();
-    src.buffer=bank;
+    const recording=kind==='voice'?this.localWords.get(value):undefined;
+    src.buffer=recording??bank;
     src.connect(this.master);
     if(kind==='note'){
       src.playbackRate.value=[0.78,0.98,1.17,1.56][value]!;
       src.start();
     }else{
       this.line=src;
-      this.started=ctx.currentTime-2*value;
+      this.started=ctx.currentTime-(recording?0:2*value);
       src.onended=()=>{if(this.line===src)this.line=undefined;};
-      src.start(0,2*value,1.99);
+      if(recording)src.start();
+      else src.start(0,2*value,1.99);
     }
   };
   private chefBank?: Promise<Map<ChefLine, AudioBuffer>>;
@@ -179,6 +182,14 @@ class ForestAudio {
       button.textContent = this.muted ? 'Unmute' : 'Mute';
       adjust();
     });
+    if(location.pathname==='/tv'){
+      void fetch('/voices').then(r=>r.json()).then((indices:number[])=>{
+        for(const i of indices){
+          void fetch('/voices/'+i+'.wav').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))
+            .then(clip=>this.localWords.set(i,clip)).catch(()=>console.warn('Invalid voice clip',i));
+        }
+      }).catch(()=>{ /* The supplied prompts are always available. */ });
+    }
     for (const cue of Object.keys(levels) as Cue[]) {
       const url = typeof embeddedSounds === 'undefined' ? '/woods/' + cue + '.mp3' : embeddedSounds[cue];
       void fetch(url)

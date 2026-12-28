@@ -3,7 +3,12 @@ import {words} from './words.ts';
 
 export type Play = (name:'voice'|'note'|'stop', value:number)=>void;
 const random = (n:number)=>Math.floor(Math.random()*n);
+// Alternate growing an echo with playing a fresh tune of the same length.
+export const lengths = [2,2,3,3,4,4,5,5,6,6];
 export class Lesson {
+  private remaining:number[]=[];
+  get total(){return this.kind==='spell'?Math.min(5,words.length):lengths.length;}
+  get last(){return this.round+1===this.total;}
   kind:'spell'|'echo';
   time=0;
   phase:'listen'|'play'|'retry'|'cheer'='listen';
@@ -20,11 +25,12 @@ export class Lesson {
     this.kind=kind;
     if(kind==='spell'){
       this.wait=0;
+      this.remaining=words.map((_,i)=>i);
       this.word=previous<0?random(words.length): (previous+1+random(words.length-1))%words.length;
     }else{
       const first=previous<0?random(4):(previous+1+random(3))%4;
       this.notes=[first,(first+1+random(3))%4];
-      this.wait=1.95;
+      this.wait=2.1;
     }
   }
   get panel():Panel {
@@ -74,7 +80,8 @@ export class Lesson {
     this.phase='cheer';
     this.wait=2.2;
     play('stop',0);
-    if(this.kind==='spell'||this.round===2)play('voice',words.length+3);
+    if(this.last)play('voice',words.length+3);
+    else if(this.kind==='spell')play('note',3);
   }
   tick(dt:number,play:Play){
     this.time+=dt;
@@ -82,10 +89,27 @@ export class Lesson {
     this.wait-=dt;
     if(this.wait>0 || this.phase==='play')return false;
     if(this.phase==='cheer'){
-      if(this.kind==='spell'||this.round===2)return true;
-      this.notes.push(random(4));
+      if(this.last)return true;
       this.round++;
-      this.listen();
+      if(this.kind==='spell'){
+        this.remaining=this.remaining.filter(i=>i!==this.word);
+        this.word=this.remaining[random(this.remaining.length)]!;
+        this.typed='';
+        this.phase='play';
+        play('voice',this.word);
+      }else{
+        const size=lengths[this.round]!;
+        if(size===this.notes.length){
+          const first=(this.notes[0]!+1+random(3))%4;
+          this.notes=[first,(first+1+random(3))%4];
+        }
+        while(this.notes.length<size){
+          const end=this.notes.length-1;
+          const prev=this.notes[end]!;
+          this.notes.push(prev===this.notes[end-1]?(prev+1+random(3))%4:random(4));
+        }
+        this.listen();
+      }
     }else if(this.phase==='retry'){
       if(this.kind==='echo')this.listen();
       else {

@@ -133,3 +133,11 @@ test('clips are used only when they follow the agreed format', () => {
   assert.equal(manifest(assets).walk, 0);
   assert.equal(inspectClip(assets, 'walk').problems.length, 3);
 });
+
+test('only numbered home word recordings are served',async()=>{
+  mkdirSync(join(assets,'voices'),{recursive:true});
+  for(const name of ['0.wav','13.wav','private.wav'])writeFileSync(join(assets,'voices',name),'audio');
+  assert.deepEqual(await (await fetch(base+'/voices')).json(),[0]);
+  assert.equal(await (await fetch(base+'/voices/0.wav')).text(),'audio');
+  for(const name of ['13.wav','private.wav'])assert.equal((await fetch(base+'/voices/'+name)).status,404);
+});

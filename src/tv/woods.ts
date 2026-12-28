@@ -1,3 +1,5 @@
+import { Shop } from './shop.ts';
+import { counter } from './counter.ts';
 import { Lesson } from './lessons.ts';
 import { showLesson } from './concert.ts';
 import { words } from './words.ts';
@@ -38,6 +40,7 @@ export const files = [
   'chef.webp',
   'concert.webp',
   'singers.webp',
+  'plaza.webp','gelato.webp','chocolate.webp','guests.webp','treats.webp',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();
@@ -58,6 +61,7 @@ export class Woods {
   private previousQuestions: string[] = [];
   private previousFruit = { pairs: -1, pattern: -1 };
   private previous = {spell:-1,echo:-1};
+  private lastShop = {ice:-1,balance:-1};
   private previousOrder = '';
   private previousTarget = 0;
   private previousLetter = '';
@@ -104,20 +108,14 @@ export class Woods {
       if (!press) return;
       p.crossing = p.island;
       p.time = 0;
-      if (!p.island) {
-        p.location = 'map';
-        return;
-      }
-      p.location = 'cake';
-      replay = true;
+      p.openMap();
+      return;
     }
-    if (p.location === 'cake') {
-      if (replay) {
-        w.cake = new Cake(this.previousOrder);
-        this.previousOrder = w.cake.first;
-        void sound.chef(readOrder(w.cake));
-        return;
-      }
+    if(w.shop){
+      if(w.shop.tick(dt,sound.sweets))this.back(w,dir,true);
+      return;
+    }
+    if (w.cake) {
       const cake = w.cake!;
       const round = cake.round;
       const cue = cake.advance(dt, dir, press, plate);
@@ -133,6 +131,16 @@ export class Woods {
       const stop = replay ? p.selectedStop : p.choose(dt, dir, press);
       if (!stop) return;
       sound.water(stop === 'apples');
+      if(stop==='cake'){
+        w.cake = new Cake(this.previousOrder);
+        this.previousOrder = w.cake.first;
+        void sound.chef(readOrder(w.cake));
+      }
+      if(stop==='ice'||stop==='balance'){
+        const g=w.shop=new Shop(stop,this.lastShop[stop]);
+        this.lastShop[stop]=g.kind==='ice'?g.order[0]!:g.goal;
+        sound.sweets(g.script);
+      }
       if(stop==='spell'||stop==='echo'){
         const g=w.lesson=new Lesson(stop,this.previous[stop]);
         this.previous[stop]=stop==='spell'?g.word:g.notes[0]!;
@@ -210,6 +218,7 @@ export class Woods {
   }
   draw(c: Ctx, w: World, _dt: number) {
     if (w.paths?.location === 'islands') return islands(c, w.paths, this.pics, paw);
+    if(w.shop)return counter(c,w.shop,this.pics);
     if(w.lesson)return showLesson(c,w.lesson,this.pics);
     if (w.wings) return meadow(c, w.wings, this.pics);
     if (w.cake) return bakery(c, w.cake, this.pics, paw, sound.mouth());

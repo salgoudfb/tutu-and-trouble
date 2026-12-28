@@ -4,7 +4,7 @@ A plush monster ballerina, fourteen mischievous babies and a tablet that can sen
 
 A cooperative adventure for early learners. A phone or tablet joins the TV by scanning a QR code. Children can play without reading. A wrong guess should earn a funny reaction and another go.
 
-**Two islands and nine games.** Choose the Whispering Woods or visit the royal bakery in the Kingdom of Cake.
+**Two islands and eleven games.** Choose the Whispering Woods or explore the five shops in the Kingdom of Cake.
 
 Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The game opens on the island map. The longer adventure in the brief is still in development.
 
@@ -16,17 +16,30 @@ Choose **Flüsterwald** on the left or **Tortenreich** on the right. Move Tutu w
 
 ### Kingdom of Cake
 
-The chef says the totals in German, in the same order as the fruit on the card. You can pick a plate while he speaks. Count the fruit already on the icing and tap the plate that completes the order. The phone becomes three plates. Desktop players can click a plate or use arrows and Space. The first order uses one fruit, the second introduces another and the third starts with both on the cake. Wrong plates wiggle without revealing the solution. A replay starts with a different fruit.
+Choose a picture in the plaza. Stars for Patterns and Pairs move with those games when you update on the same TV and site.
+
+![Five games in the plaza](docs/torten.jpg)
+
+- **Patterns** — Pick the next fruit in three sequences. A wrong guess wiggles and leaves the same puzzle open.
+- **Pairs** — Study six cards for three seconds, then turn over two at a time. Found pairs stay visible. Take as many turns as you like.
+
+**Royal bakery** — The chef says the totals in German, in the same order as the fruit on the card. You can pick a plate while he speaks. Count the fruit already on the icing and tap the plate that completes the order. The phone becomes three plates. Desktop players can click a plate or use arrows and Space. The first order uses one fruit, the second introduces another and the third starts with both on the cake. Wrong plates wiggle without revealing the solution. A replay starts with a different fruit.
 
 ![The final birthday order](docs/bakery.jpg)
 
+**Eisdiele** — Build five orders from the bottom up. Customers start with one scoop and work up to three scoops and a cherry. A mistake keeps the correct part of the cone. Tap the ingredients or use keys 1–4. The curved arrow or Space repeats the German order. Backspace undoes a scoop.
+
+![The fifth ice cream order](docs/parlour.jpg)
+
+**Schokowaage** — Balance five orders of chocolate. Add one, two or three squares at a time with the matching buttons or number keys. The green tick or Enter checks the weight. The scale celebrates a match automatically. Undo the last piece if the pan gets too heavy.
+
+![Chocolate scales](docs/scales.jpg)
+
 ### Whispering Woods
 
-All eight woodland games are open. Choose a picture with the arrows and paw or click it directly.
+All six woodland games are open. Choose a picture with the arrows and paw or click it directly.
 
-![Six activities in Whispering Woods](docs/paths.jpg)
-
-**Mushroom Orchestra** is the seventh path. Listen to the two singing mushrooms and tap their pictures in order. Play ten levels, two each at lengths two through six. Every second level introduces a fresh sequence. A mistake repeats the phrase without a time limit. Press the curved arrow to hear it again. Desktop players can use 1–4 and Space.
+**Mushroom Orchestra** is the fifth path. Listen to the two singing mushrooms and tap their pictures in order. Play ten levels, two each at lengths two through six. Every second level introduces a fresh sequence. A mistake repeats the phrase without a time limit. Press the curved arrow to hear it again. Desktop players can use 1–4 and Space.
 
 **Zauberwörter** is the ABC path. Spell five different words you hear with the big alphabet keys. The curved arrow repeats it, backspace erases one letter and the tick checks an attempt. A correct word celebrates automatically. A physical keyboard also works. The game stores completion stars only. The public prompts are generic German words. Keep personal word lists and recordings outside version control.
 
@@ -38,16 +51,11 @@ Press a key on the TV or select **Enable sound** if the browser blocks audio. A 
 - **Oak** — Three different questions per visit from A, B, E, K, M, N and Z. The oak waits after his question. Press left or right for the first or last item, move toward the centre to hear the middle one and press the paw to feed him. The next visit uses three other letters. Each menu has exactly one match.
 - **Letter door** — Trace the illuminated guide on the phone or tablet. On the static preview, drag a mouse or finger directly on the TV canvas. Start with A, then try E, K, M, N and Z on later visits. Cover most of each stroke in any order to open the door.
 
-- **Patterns** — Pick the next fruit in three sequences. A wrong guess wiggles and leaves the same puzzle open.
-- **Pairs** — Study six cards for three seconds, then turn over two at a time. Found pairs stay visible. Take as many turns as you like.
-
-- **Butterfly Painter** — Choose the butterfly at the far right. Paint either wing with a finger on the tablet or a mouse on the TV canvas. Both wings change together. Choose a colour, undo with the curved arrow, then tap the green tick to release it. Any mark on a wing is enough. The butterfly flies through the meadow and lands on Tutu’s nose.
+- **Butterfly Painter** — Choose the fourth picture. Paint either wing with a finger on the tablet or a mouse on the TV canvas. Both wings change together. Choose a colour, undo with the curved arrow, then tap the green tick to release it. Any mark on a wing is enough. The butterfly flies through the meadow and lands on Tutu’s nose.
 
 ![Painting the wings](docs/butterfly.jpg)
 
 The phone and TV exchange a mirrored colour grid while playing. A phone reload restores the current painting from the TV. Leaving the activity or reloading the TV loses the design. Only the star is saved.
-
-![Finish the pattern](docs/pattern.jpg)
 
 ![Tracing an A in the lantern clearing](docs/door.jpg)
 
@@ -120,8 +128,8 @@ Do not forward the port on the router. The game has no login beyond the pairing 
 
 | Chapter | Play | Learning |
 | --- | --- | --- |
-| Whispering Woods | Count apples, feed the oak, trace letters, complete patterns, match cards paint butterflies, echo mushrooms and spell spoken words | Counting and German initial sounds |
-| Kingdom of Cake | Finish three royal birthday cakes | Quantities and addition |
+| Whispering Woods | Count apples, feed the oak, trace letters, paint butterflies, echo mushrooms and spell spoken words | Counting and German initial sounds |
+| Kingdom of Cake | Complete patterns, match fruit cards, decorate cakes, serve ice cream and balance chocolate | Memory, sequencing, addition and subtraction |
 | Rainbow Isles | Repair colourful trails | Patterns |
 | Tick-Tock Town | Route little trains | Sequencing |
 | The Bubble Below | Fit shapes into a reef | Spatial reasoning |

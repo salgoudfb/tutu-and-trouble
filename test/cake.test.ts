@@ -51,12 +51,13 @@ test('only three valid plate choices reach the TV and resets discard pending tap
     assert.equal(gate.plate, undefined);
   }
 });
-test('a finished cake has its own persistent star and returns to the islands', () => {
+test('a finished cake has its own persistent star and returns to the dessert map', () => {
   const p = new Paths();
+  p.island=1;
   p.location = 'cake';
   p.finish(0);
   p.back(0, false);
-  assert.equal(p.location, 'islands');
+  assert.equal(p.location, 'map');
   assert.ok(new Paths([...p.stars].join(',')).stars.has('cake'));
 });
 

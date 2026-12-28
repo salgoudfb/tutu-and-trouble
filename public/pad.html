@@ -53,6 +53,21 @@
   #keys.echo span{width:min(21vw,36vh);aspect-ratio:3/4;background:url('/woods/singers.webp') no-repeat;background-size:400% 100%}
   #keys.echo .singing{transform:translateY(-3vmin);outline:1vmin solid #fff9b2;box-shadow:0 0 5vmin #fff69a}
   @media (orientation:portrait){#keys:not([hidden]){padding:10vh 2vw;grid-template-rows:14% repeat(4,1fr);font-size:7vw}#keys.echo .row:nth-child(2){display:grid;grid-template-columns:repeat(2,1fr);gap:3vmin}#keys.echo .row:nth-child(2) button{width:100%}#keys.echo span{width: min(33vw,15vh)}#keys.echo{grid-template-rows:14% 1fr 15%}}
+  #keys.ice:not([hidden]), #keys.balance:not([hidden]){grid-template-rows:19% 1fr 21%;background:radial-gradient(ellipse at top,#9d516c,#391d39);font-size:min(7vw,10vh)}
+  #keys.ice .row:nth-child(2) button, #keys.balance .row:nth-child(2) button {width:22vw;color:#5b2f24;display:flex;flex-direction:column;justify-content:center}
+  #keys.balance .row:nth-child(2) button {width:30vw}
+  #keys span {display:flex;justify-content:center}
+  #keys i {display:block;width:min(21vw,41vh);height:min(21vw,41vh);background:url('/woods/treats.webp') no-repeat;background-size:300% 200%}
+  #keys.balance i {width:9vw;height:9vw}
+  #keys .display i {width:15vmin;height:15vmin}
+  @media (orientation:portrait){
+    #keys.ice .row:nth-child(2){display:grid;grid-template-columns:1fr 1fr;gap:2vmin}
+    #keys.ice .row:nth-child(2) button{width:100%}
+    #keys.ice .row i{width:min(35vw,19vh);height:min(35vw,19vh)}
+    #keys.balance .row:nth-child(2){flex-direction:column;gap:2vmin}
+    #keys.balance .row:nth-child(2) button{width:100%;height:30%;flex-direction:row;gap:5vw}
+    #keys.balance i{width:min(19vw,12vh);height:min(19vw,12vh)}
+  }
 </style>
 </head>
 <body>

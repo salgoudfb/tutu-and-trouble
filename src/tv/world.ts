@@ -1,3 +1,4 @@
+import type {Shop} from './shop.ts';
 import type {Lesson} from './lessons.ts';
 import type {Wings} from '../shared/wings.ts';
 import type {Cake} from './cake.ts';
@@ -61,6 +62,7 @@ const approach = (value: number, target: number, step: number) =>
 export class World {
   paths?: Paths;
   puzzle?: Puzzle;
+  shop?:Shop;
   lesson?:Lesson;
   wings?:Wings;
   cake?:Cake;
@@ -84,6 +86,7 @@ export class World {
 
   get paw(): Paw {
     if (this.paths?.finished) return this.paths.replay ? 'again' : 'find';
+    if(this.shop)return this.shop.panel;
     if(this.lesson)return this.lesson.panel;
     if(this.wings)return this.wings.code;
     if(this.cake)return this.cake.tray;

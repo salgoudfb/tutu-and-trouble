@@ -74,3 +74,10 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 
 - [x] Five distinct spelling words per game and ten orchestra levels, with progress stars on the TV.
 - [x] Replace drawn-out spelling prompts with spoken German sentences. Optional numbered WAV recordings in assets/voices replace individual prompts on the LAN.
+
+## 08 • Tortenreich
+
+- [x] Give the island its own plaza. Move fruit patterns and pairs there with their existing stars.
+- [x] Serve five German ice cream orders and balance five chocolate orders with touch or keyboard controls.
+- [x] Test both games with a browser controller paired by QR, including a reload during play.
+- [ ] Check the mix and controller layout on the living-room TV and tablet.

@@ -24,11 +24,13 @@ test('lone crossbar or missing crossbar cannot finish A', () => {
   for (const b of a.beads) if (!b.part) a.mark(b.x, b.y);
   assert.ok(!a.done);
 });
-test('the menu exposes both puzzles beside the door', () => {
+test('the dessert menu exposes both puzzles beside the cake', () => {
   const p = new Paths();
-  p.choose(0.1, 1, false);
-  p.choose(0.1, 0, false);
-  p.choose(0.1, 1, false);
+  p.island=1;
+  p.openMap();
+  assert.equal(p.selectedStop,'cake');
+  p.choose(0.1,-1,false);
+  p.choose(0.1,0,false);
   assert.equal(p.selectedStop, 'pairs');
 
   p.choose(0.1, -1, false);

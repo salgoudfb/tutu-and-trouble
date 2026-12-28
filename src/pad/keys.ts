@@ -29,7 +29,29 @@ export function makePanel(send:(key:string)=>void){
       mode=kind!;
       panel.className=mode;
       panel.replaceChildren(line);
-      if(kind==='spell'){
+      if(kind==='ice'||kind==='balance'){
+        const ice=kind==='ice';
+        const r=row();
+        for(let i=0;i<(ice?4:3);i++){
+          const label=ice?['Erdbeere','Vanille','Schokolade','Kirsche'][i]!:'+'+(i+1);
+          const b=button(r,String(i),label);
+          b.textContent='';
+          const group=document.createElement('span');
+          for(let j=0;j<(ice?1:i+1);j++){
+            const item=document.createElement('i');
+            const slot=ice?(i===3?4:i):5;
+            item.style.backgroundPosition=(slot%3*50)+'% '+(slot>=3?100:0)+'%';
+            group.append(item);
+          }
+          b.append(group);
+          if(!ice)b.append(label);
+        }
+        const actions=row();
+        button(actions,'hear','↻');
+        button(actions,'erase','⌫');
+        if(!ice)button(actions,'check','✓');
+      }else if(kind==='spell'){
+
         for(const letters of alphabetRows){
           const r=row();
           for(const s of letters)button(r,s,s);
@@ -50,7 +72,19 @@ export function makePanel(send:(key:string)=>void){
         button(row(),'hear','↻');
       }
     }
-    if(kind==='spell')line.textContent=payload||'♪';
+    if(kind==='ice'||kind==='balance'){
+      line.replaceChildren();
+      const digits=payload.slice(1);
+      if(kind==='balance')line.textContent=String([...digits].reduce((s,n)=>s+Number(n)+1,0));
+      else if(!digits)line.textContent='Eisdiele';
+      else for(const n of digits){
+        const icon=document.createElement('i');
+        const slot=n==='3'?4:Number(n);
+        icon.style.backgroundPosition=slot%3*50+'% '+(slot===4?100:0)+'%';
+        line.append(icon);
+      }
+      panel.querySelectorAll('button').forEach(b=>b.disabled=payload[0]==='w');
+    }else if(kind==='spell')line.textContent=payload||'♪';
     else{
       line.textContent=payload[0]==='p'?'Du bist dran!':'♪  ♫  ♪';
       panel.querySelectorAll<HTMLButtonElement>('button').forEach(b=>{

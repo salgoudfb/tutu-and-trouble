@@ -1,6 +1,6 @@
 import { butterfly, Wings } from '../shared/wings.ts';
 import { tutu } from './tutu.ts';
-import { stops, type Paths } from './paths.ts';
+import type { Stop, Paths } from './paths.ts';
 import type { Puzzle } from './puzzles.ts';
 type C = CanvasRenderingContext2D;
 type Pics = HTMLImageElement[];
@@ -34,11 +34,11 @@ export function star(c: C, x: number, y: number, r: number) {
   c.fillStyle = '#ffbb28';
   c.fill();
 }
-function background(c: C, pics: Pics, t: number, night = false) {
+function background(c: C, pics: Pics, t: number, index = 8) {
   c.save();
   c.scale(c.canvas.width / 1280, c.canvas.height / 720);
-  c.drawImage(pics[night ? 10 : 8]!, 0, 0, 1280, 720);
-  c.fillStyle = night ? '#12214155' : '#10292e36';
+  c.drawImage(pics[index]!, 0, 0, 1280, 720);
+  c.fillStyle = index===20 ? '#63233630' : '#10292e36';
   c.fillRect(0, 0, 1280, 720);
   for (let i = 0; i < 50; i++)
     disc(
@@ -104,8 +104,16 @@ const sample = new Wings();
 for (let j = 0; j < 80; j++)
   for (let i = 0; i < 48; i++)
     sample.pixels[j * 48 + i] = [2, 1, 7, 6, 5][Math.floor(Math.hypot(i - 34, j - 12) / 9) % 5]!;
-function icon(c: C, p: Pics, i: number) {
-  const stop = stops[i];
+function icon(c: C, p: Pics, stop: Stop) {
+  if(stop==='cake')c.drawImage(p[15]!, -112,-74,224,149);
+  if(stop==='ice'){
+    c.drawImage(p[24]!,0,360,360,360,-56,-19,112,112);
+    c.drawImage(p[24]!,0,0,360,360,-53,-75,106,106);
+  }
+  if(stop==='balance'){
+    c.drawImage(p[24]!,720,360,360,360,-61,-78,122,122);
+    title(c,'1 + 2',0,57,38);
+  }
   if(stop==='echo'){
     c.drawImage(p[19]!,0,0,360,480,-81,-77,118,158);
     title(c,'♫',42,14,55);
@@ -153,11 +161,9 @@ function icon(c: C, p: Pics, i: number) {
     }
   }
 }
-const visible = Math.min(stops.length, 8),
-  centre = (visible - 1) / 2,
-  spacing = 1152 / visible;
-function firstVisible(p: Paths) {
-  return Math.max(0, Math.min(p.selected - Math.floor(centre), stops.length - visible));
+function layout(p:Paths){
+  const visible=p.routes.length;
+  return {visible,centre:(visible-1)/2,spacing:1152/visible};
 }
 export function tapMenu(p: Paths, x: number, y: number) {
   if (p.location === 'islands') {
@@ -176,15 +182,17 @@ export function tapMenu(p: Paths, x: number, y: number) {
     return true;
   }
   if (p.location !== 'map' || p.travel) return false;
+  const {visible,centre,spacing}=layout(p);
   const n = Math.round((x - 640) / spacing + centre);
   if (n < 0 || n >= visible || Math.hypot(x - 640 - (n - centre) * spacing, y - 228) > spacing/2) return false;
-  p.selected = firstVisible(p) + n;
+  p.selected = n;
   return true;
 }
 export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
   const t = p.time,
     u = p.travel;
-  background(c, pics, t);
+  background(c,pics,t,p.island?20:8);
+  if(p.island&&!p.finished&&!u)title(c,'Tortenreich',640,83,56);
   if (p.finished && p.location === 'cake') c.drawImage(pics[14]!, 0, 0, 1280, 720);
   if (p.finished) {
     c.fillStyle = '#06282a70';
@@ -223,13 +231,13 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
     c.lineWidth = 5;
     c.stroke();
   }
-  const start = firstVisible(p);
-  const xAt = (i: number) => 640 + (i - start - centre) * spacing;
-  for (let i = start; i < Math.min(stops.length, start + visible); i++) {
+  const {visible,centre,spacing}=layout(p);
+  const xAt = (i: number) => 640 + (i - centre) * spacing;
+  for (let i = 0; i < visible; i++) {
     const active = i === p.selected,
       x = xAt(i),
       y = 228 + (active ? sin(t * 4) * 4 : 0),
-      r = active ? 74 : 62;
+      r = active ? 96 : 82;
     c.save();
     c.translate(x, y);
     medal(c, 0, 0, r, active, active ? '#0c7973' : '#18474a');
@@ -238,19 +246,19 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
     c.arc(0, 0, r - 9, 0, 7);
     c.clip();
     c.scale((r - 9) / 85, (r - 9) / 85);
-    icon(c, pics, i);
+    icon(c, pics, p.routes[i]!);
     c.restore();
-    if (p.stars.has(stops[i]!)) {
+    if (p.stars.has(p.routes[i]!)) {
       disc(c, -r * 0.68, -r * 0.68, 30, '#124244');
       star(c, -r * 0.68, -r * 0.68, 24);
     }
-    if (active && !u) pawBadge(c, 49, 60, paw, t);
+    if (active && !u) pawBadge(c, 72, 72, paw, t);
     c.restore();
   }
   const x = xAt(p.position),
     y = 628;
   if (!u)
-    for (const d of [-1, 1]) if (stops[p.selected + d]) arrow(c, x + d * (119 + sin(t * 4) * 6), 525, d);
+    for (const d of [-1, 1]) if (p.routes[p.selected + d]) arrow(c, x + d * (119 + sin(t * 4) * 6), 525, d);
   c.save();
   c.translate(x, y);
   const moving = p.position !== p.selected;
@@ -267,7 +275,8 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
 export function playBoard(c: C, q: Puzzle, p: Pics, paw: Paw) {
   const pairs = q.kind === 'pairs',
     t = q.time;
-  background(c, p, t, pairs);
+  background(c,p,t,pairs?22:21);
+  c.fillStyle='#45203442';c.fillRect(0,0,1280,720);
   const correct = q.wait && q.cursor === q.answer;
   for (let i = 0; i < 3; i++) {
     const x = 550 + i * 90;

@@ -1,5 +1,5 @@
 import { arrow, disc, fruit, pawBadge, rounded, star, title, type Paw } from './clearing.ts';
-import { stops, type Paths } from './paths.ts';
+import { desserts, stops, type Paths } from './paths.ts';
 import type { Cake } from './cake.ts';
 import { tutu } from './tutu.ts';
 type C = CanvasRenderingContext2D;
@@ -45,11 +45,12 @@ export function islands(c: C, p: Paths, pics: Pics, paw: Paw) {
     panel(c, mid, 585, lit ? 445 : 401, 106, lit);
     title(c, i ? 'Tortenreich' : 'Flüsterwald', mid, 600, lit ? 46 : 40);
     if (lit) pawBadge(c, mid + 195, 543, paw, p.time);
-    const count = i ? 1 : stops.length;
+    const games=i?desserts:stops;
+    const count = games.length;
     for (let j = 0; j < count; j++) {
       const sx = mid + 46 * (j - (count - 1) / 2);
       disc(c, sx, 658, 20, '#153e44');
-      if (p.stars.has(i ? 'cake' : stops[j]!)) star(c, sx, 658, 16);
+      if (p.stars.has(games[j]!)) star(c, sx, 658, 16);
       else disc(c, sx, 658, 7, '#ffe7aa80');
     }
   }

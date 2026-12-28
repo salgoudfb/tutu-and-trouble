@@ -66,6 +66,29 @@ class ForestAudio {
       else src.start(0,2*value,1.99);
     }
   };
+  private shopAudio?:Promise<AudioBuffer>;
+  sweets=(lines:number[])=>{
+    this.stopLine();
+    const id=this.dialogue, ctx=this.ctx, master=this.master;
+    if(!ctx||!master)return;
+    if(!lines.length){this.play('wood',.55);return;}
+    this.shopAudio??=fetch('/woods/sweets.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b));
+    void this.shopAudio.then(async bank=>{
+      for(const i of lines){
+        if(id!==this.dialogue||ctx.state!=='running')return;
+        const src=ctx.createBufferSource();
+        src.buffer=bank;
+        src.connect(master);
+        this.line=src;
+        this.started=ctx.currentTime-2.5*i;
+        await new Promise<void>(resolve=>{
+          src.onended=()=>resolve();
+          src.start(0,2.5*i,2.48);
+        });
+        if(this.line===src)this.line=undefined;
+      }
+    }).catch(()=>{this.shopAudio=undefined;console.warn('Dessert audio unavailable');});
+  };
   private chefBank?: Promise<Map<ChefLine, AudioBuffer>>;
   private dialogue = 0;
 

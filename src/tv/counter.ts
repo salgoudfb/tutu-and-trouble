@@ -13,11 +13,12 @@ function box(c:C,x:number,y:number,w:number,h:number,bg:string){
   c.fillStyle=bg;c.fill();c.strokeStyle=gold;c.lineWidth=5;c.stroke();
 }
 function controls(g:Shop){
-  return g.kind==='ice'?['hear','0','1','2','3','erase']:['hear','0','1','2','erase','check'];
+  return g.kind==='ice'?['hear','0','1','2','3','erase','check']:['hear','0','1','2','erase','check'];
 }
 export function counterHit(g:Shop,x:number,y:number){
-  const i=Math.round((x-640)/181+2.5);
-  return Math.abs(y-617)<75&&Math.abs(x-(640+(i-2.5)*181))<82?controls(g)[i]??'':'';
+  const step=g.kind==='ice'?158:181, mid=(controls(g).length-1)/2;
+  const i=Math.round((x-640)/step+mid);
+  return Math.abs(y-617)<75&&Math.abs(x-(640+(i-mid)*step))<step*.46?controls(g)[i]??'':'';
 }
 function ice(c:C,g:Shop,p:Pics){
   const serving=g.phase==='serve';
@@ -29,7 +30,12 @@ function ice(c:C,g:Shop,p:Pics){
   for(const [a,b,r] of [[359,202,9],[389,177,14],[424,144,20]] as const)disc(c,a,b,r,'#fff8df');
   box(c,545,222,193,371,'#fff9e9');
   sweet(c,p,3,545,337,121);
-  g.order.forEach((v,i)=>sweet(c,p,v===3?4:v,545,263-i*59,v===3?70:98));
+  if(g.preview||serving){
+    const tall=g.order.length===5;
+    g.order.forEach((v,i)=>sweet(c,p,v===3?4:v,545,266-i*(tall?47:57),v===3?66:tall?84:98));
+  }else{
+    title(c,'?',545,194,110);
+  }
   const wobble=g.phase==='retry'?11*Math.sin(32*g.age):0;
   const flight=serving?clamp((g.age-.4)/.7):0;
   const eat=clamp((g.age-1.08)/.38);
@@ -41,7 +47,8 @@ function ice(c:C,g:Shop,p:Pics){
   sweet(c,p,3,0,0,197);
   g.stack.forEach((v,i)=>{
     const fall=i===g.stack.length-1?g.drop/.27:0;
-    sweet(c,p,v===3?4:v,0,-117-82*i-80*fall*fall,v===3?97:157);
+    const tall=g.stack.length>=4;
+    sweet(c,p,v===3?4:v,0,-115-(tall?61:82)*i-(i===4?12:48)*fall*fall,v===3?88:tall?132:157);
   });
   c.restore();
   if(eat>0){
@@ -98,9 +105,9 @@ export function counter(c:C,g:Shop,p:Pics){
     else disc(c,x,62,9,'#ffeabd85');
   }
   controls(g).forEach((key,i)=>{
-    const x=640+(i-2.5)*181;
+    const x=640+(i-(cold?3:2.5))*(cold?158:181);
     const item=/^[0-3]$/.test(key);
-    box(c,x,617,159,133,item?'#fff5d8':key==='check'?'#197566':'#532b50');
+    box(c,x,617,cold?144:159,133,item?'#fff5d8':key==='check'?'#197566':'#532b50');
     if(item){
       const n=Number(key);
       if(cold)sweet(c,p,n===3?4:n,x,617,113);

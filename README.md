@@ -27,7 +27,7 @@ Choose a picture in the plaza. Stars for Patterns and Pairs move with those game
 
 ![The final birthday order](docs/bakery.jpg)
 
-**Eisdiele** — Build five orders from the bottom up. Customers start with one scoop and work up to three scoops and a cherry. A mistake keeps the correct part of the cone. Tap the ingredients or use keys 1–4. The curved arrow or Space repeats the German order. Backspace undoes a scoop.
+**Eisdiele** — Build five orders from the bottom up, starting with two scoops and ending with four and a cherry. The cone grows on both screens. From the second order, the picture hides when you start building. The curved arrow or Space brings it back and repeats the German order. Tap the ingredients or use keys 1–4. Backspace removes the last topping. Serve with the green tick or Enter. A mistake keeps the correct part of the cone and repeats the order without a time limit.
 
 ![The fifth ice cream order](docs/parlour.jpg)
 

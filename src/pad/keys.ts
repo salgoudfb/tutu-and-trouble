@@ -49,7 +49,7 @@ export function makePanel(send:(key:string)=>void){
         const actions=row();
         button(actions,'hear','↻');
         button(actions,'erase','⌫');
-        if(!ice)button(actions,'check','✓');
+        button(actions,'check','✓');
       }else if(kind==='spell'){
 
         for(const letters of alphabetRows){
@@ -73,15 +73,28 @@ export function makePanel(send:(key:string)=>void){
       }
     }
     if(kind==='ice'||kind==='balance'){
-      line.replaceChildren();
       const digits=payload.slice(1);
       if(kind==='balance')line.textContent=String([...digits].reduce((s,n)=>s+Number(n)+1,0));
-      else if(!digits)line.textContent='Eisdiele';
-      else for(const n of digits){
-        const icon=document.createElement('i');
-        const slot=n==='3'?4:Number(n);
-        icon.style.backgroundPosition=slot%3*50+'% '+(slot===4?100:0)+'%';
-        line.append(icon);
+      else {
+        // Only animate newly landed scoops, even when the TV resends state.
+        if(!line.querySelector('.cone')){
+          const cone=document.createElement('span');
+          cone.className='cone';
+          line.replaceChildren(cone);
+        }
+        const cone=line.firstElementChild!;
+        const parts='4'+digits;
+        while(cone.children.length>parts.length)cone.lastElementChild!.remove();
+        [...parts].forEach((n,j)=>{
+          if(cone.children[j]?.getAttribute('data-part')===n)return;
+          const part=document.createElement('i');
+          part.dataset.part=n;
+          const slot=n==='4'?3:n==='3'?4:Number(n);
+          part.style.backgroundPosition=slot%3*50+'% '+(slot>=3?100:0)+'%';
+          if(j)part.style.bottom=(32+14*(j-1)+(n==='3'?3:0))+'%';
+          if(cone.children[j])cone.children[j]!.replaceWith(part);
+          else cone.append(part);
+        });
       }
       panel.querySelectorAll('button').forEach(b=>b.disabled=payload[0]==='w');
     }else if(kind==='spell')line.textContent=payload||'♪';

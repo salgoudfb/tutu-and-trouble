@@ -17,6 +17,7 @@ export class Shop {
   angle=0;
   velocity=0;
   drop=0;
+  preview=true;
   guest=pick(3);
   constructor(kind:ShopKind, previous=-1){
     this.kind=kind;
@@ -25,10 +26,12 @@ export class Shop {
   private deal(previous:number){
     this.phase='pick';
     this.age=this.drop=0;
+    this.preview=true;
     this.stack=[];
     if(this.kind==='ice'){
       const a=other(previous), b=other(a);
-      this.order=[[a],[a,b],[a,a,3],[a,b,3],[a,b,other(b),3]][this.round]!;
+      const c=other(b);
+      this.order=[[a,b],[a,b,3],[a,a,b],[a,b,c,...(pick(2)?[3]:[])],[a,b,c,other(c),3]][this.round]!;
     }else{
       const low=3+this.round;
       this.goal=low+pick(3);
@@ -55,17 +58,22 @@ export class Shop {
   }
   key(key:string,say:Say){
     if(this.phase!=='pick')return;
-    if(key==='hear'){say(this.script);return;}
+    if(key==='hear'){this.preview=true;say(this.script);return;}
     if(key==='erase'){this.stack.pop();this.drop=0;return;}
     const ice=this.kind==='ice';
     if(key!=='check'){
       if(!/^[0-3]$/.test(key)||(!ice&&key==='3'))return;
-      if(ice ? this.stack.length>=this.order.length : this.weight>=this.goal)return;
+      if(ice){
+        const cherry=key==='3';
+        if(this.stack.includes(3)||(cherry ? !this.stack.length : this.stack.length>=4))return;
+        this.preview=this.round===0;
+      }else if(this.weight>=this.goal)return;
       this.stack.push(Number(key));
       this.drop=.27;
-      if(ice&&this.stack.length<this.order.length&&key!=='3')return;
+      if(ice)return;
       if(!ice&&this.weight<this.goal)return;
     }
+    if(ice&&!this.stack.length)return;
     this.age=0;
     if(ice?this.stack.join('')===this.order.join(''):this.weight===this.goal){
       this.phase='serve';
@@ -92,6 +100,8 @@ export class Shop {
       if(this.kind==='ice'){
         const wrong=this.stack.findIndex((v,i)=>v!==this.order[i]);
         if(wrong>=0)this.stack.length=wrong;
+        this.preview=true;
+        say(this.script);
       }
       this.phase='pick';
     }

@@ -12,11 +12,19 @@ test('five ice orders: an incorrect scoop leaves the valid prefix and no hint',(
     assert.ok(g.script.every(i=>i>=4&&i<16));
     const prefix=g.order.slice(0,-1);
     for(const i of prefix)g.key(String(i),quiet);
+    assert.equal(g.preview,n===0);
+    g.key("hear",quiet);
+    assert.ok(g.preview);
     g.key(String((g.order[g.order.length-1]!+1)%4),quiet);
+    assert.equal(g.phase,'pick');
+    g.key('check',quiet);
     assert.equal(g.phase,'retry');
     g.tick(.9,quiet);
     assert.deepEqual(g.stack,prefix);
     g.key(String(g.order[g.order.length-1]),quiet);
+    assert.equal(g.phase,'pick');
+    assert.ok(isPanel(g.panel));
+    g.key('check',quiet);
     assert.equal(g.phase,'serve');
     assert.ok(isPanel(g.panel));
     assert.equal(g.tick(3,quiet),n===4);
@@ -56,4 +64,20 @@ test('old stars survive both maps, including both moved games',()=>{
   }
   p.back(0,false);assert.equal(p.location,'islands');
  }
+});
+test('a finished cone waits for service, allows undo and only takes a cherry on top',()=>{
+  const g=new Shop('ice');
+  g.key('3',quiet);
+  assert.deepEqual(g.stack,[]);
+  for(const n of g.order)g.key(String(n),quiet);
+  g.tick(30,quiet);
+  assert.equal(g.phase,'pick');
+  g.key('3',quiet);
+  g.key('0',quiet);
+  assert.deepEqual(g.stack,[...g.order,3]);
+  g.key('erase',quiet);
+  g.key('check',quiet);
+  assert.equal(g.phase,'serve');
+  assert.ok(isPanel('ice:p01203'));
+  assert.ok(!isPanel('ice:p01230'));
 });

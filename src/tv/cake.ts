@@ -35,6 +35,13 @@ export class Cake {
     this.cursor = 1;
     this.elapsed = 0;
   }
+  // The chef reads the whole order, never the missing pieces on the plates.
+  get totals() {
+    return [...new Set(this.order)].map((fruit) => ({
+      fruit,
+      count: [...this.order].filter((f) => f === fruit).length,
+    }));
+  }
   get answer() {
     return this.plates.findIndex((x) => [...(this.base + x)].sort().join('') === this.order);
   }

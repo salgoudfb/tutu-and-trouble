@@ -47,6 +47,7 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 
 - [x] Travel between two islands and show completion stars for each.
 - [x] Finish three birthday orders with one or two fruit types. Each choice set has one solution.
+- [x] Give the pastry chef a German voice and animate his smile from the audio. Read totals in card order and interrupt the request on a choice or exit.
 - [x] Choose a plate on the controller, reload mid-order, replay and return to the woods. Tested with emulated devices and desktop input.
 - [ ] Check whether a first-time player understands that the order includes the fruit already on the cake.
 

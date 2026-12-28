@@ -16,7 +16,7 @@ Choose **Flüsterwald** on the left or **Tortenreich** on the right. Move Tutu w
 
 ### Kingdom of Cake
 
-The chef shows the total number of each fruit wanted. Count the fruit already on the icing and tap the plate that completes the order. The phone becomes three plates. Desktop players can click a plate or use arrows and Space. The first order uses one fruit, the second introduces another and the third starts with both on the cake. Wrong plates wiggle without revealing the solution. A replay starts with a different fruit.
+The chef says the totals in German, in the same order as the fruit on the card. You can pick a plate while he speaks. Count the fruit already on the icing and tap the plate that completes the order. The phone becomes three plates. Desktop players can click a plate or use arrows and Space. The first order uses one fruit, the second introduces another and the third starts with both on the cake. Wrong plates wiggle without revealing the solution. A replay starts with a different fruit.
 
 ![The final birthday order](docs/bakery.jpg)
 

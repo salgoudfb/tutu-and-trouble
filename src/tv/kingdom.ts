@@ -63,7 +63,30 @@ function topping(items: string, i: number) {
     n = lower ? items.length - top : top;
   return { x: 793 + ((i % top) - (n - 1) / 2) * 79, y: 241 + (rows === 1 ? 0 : lower ? 29 : -33) };
 }
-export function bakery(c: C, g: Cake, p: Pics, paw: Paw) {
+// Both poses share the same mouth corners. Only the space between the lips
+// opens, so his eyes, bow tie and the kitchen stay perfectly still.
+function chef(c: C, bg: HTMLImageElement, smile: HTMLImageElement, edge: number, voice: number) {
+  c.save();
+  c.scale(1280 / bg.width, 433 / edge);
+  c.translate(260, 372);
+  c.beginPath();
+  c.moveTo(20, 42);
+  c.bezierCurveTo(62, 31, 145, 24, 199, 12);
+  c.bezierCurveTo(232, 122, 59, 171, 20, 42);
+  c.clip();
+  c.drawImage(smile, 0, 0);
+  if (voice > 0.025) {
+    c.beginPath();
+    c.moveTo(33, 45);
+    c.bezierCurveTo(75, 88 - 52 * voice, 166, 72 - 40 * voice, 192, 22);
+    c.bezierCurveTo(173, 77 + 78 * voice, 68, 96 + 49 * voice, 33, 45);
+    c.clip();
+    c.drawImage(bg, 260, 372, 230, 124, 0, 0, 230, 124);
+  }
+  c.restore();
+}
+
+export function bakery(c: C, g: Cake, p: Pics, paw: Paw, voice: number) {
   const bg = p[14]!;
   c.save();
   c.scale(c.canvas.width / 1280, c.canvas.height / 720);
@@ -74,15 +97,17 @@ export function bakery(c: C, g: Cake, p: Pics, paw: Paw) {
   const t = g.time,
     serve = g.phase === 'serve',
     last = serve && g.round === 2;
+  const grin = serve ? Math.max(0, Math.min(1, (g.elapsed - 0.6) * 5, (1.45 - g.elapsed) * 4)) : 0;
+  chef(c, bg, p[17]!, edge, Math.max(voice, grin));
   const added = serve ? g.plates[g.cursor]! : '',
     all = g.base + added;
   const topX = 793;
   // The order card shows quantities, never the missing number.
-  const kinds = [...new Set(g.order)];
+  const kinds = g.totals;
   panel(c, topX, 86, kinds.length === 1 ? 255 : 477, 118, true);
-  kinds.forEach((v, i) => {
+  kinds.forEach(({ fruit: v, count }, i) => {
     const x = topX + (i - (kinds.length - 1) / 2) * 228;
-    title(c, String([...g.order].filter((f) => f === v).length), x - 52, 109, 68);
+    title(c, String(count), x - 52, 109, 68);
     fruit(c, p, 4 + Number(v), x + 36, 86, 94);
   });
   if (kinds.length === 2) title(c, '+', topX, 103, 49);

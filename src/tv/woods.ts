@@ -1,3 +1,4 @@
+import { readOrder } from './chef.ts';
 import { Wings } from '../shared/wings.ts';
 import { meadow } from './meadow.ts';
 import { Cake } from './cake.ts';
@@ -31,6 +32,7 @@ export const files = [
   'bakery.webp',
   'cake.webp',
   'meadow.webp',
+  'chef.webp',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();
@@ -107,10 +109,17 @@ export class Woods {
       if (replay) {
         w.cake = new Cake(this.previousOrder);
         this.previousOrder = w.cake.first;
+        void sound.chef(readOrder(w.cake));
         return;
       }
-      const cue = w.cake!.advance(dt, dir, press, plate);
-      if (cue) sound.play(cue);
+      const cake = w.cake!;
+      const round = cake.round;
+      const cue = cake.advance(dt, dir, press, plate);
+      if (cake.round !== round) void sound.chef(readOrder(cake));
+      if (cue) {
+        sound.play(cue, 0.45);
+        void sound.chef([cue === 'wood' ? 'oops' : round === 0 ? 'great' : round === 1 ? 'tasty' : 'finish']);
+      }
       if (w.cake!.phase === 'done') this.back(w, dir, true);
       return;
     }
@@ -185,7 +194,7 @@ export class Woods {
   draw(c: Ctx, w: World, _dt: number) {
     if (w.paths?.location === 'islands') return islands(c, w.paths, this.pics, paw);
     if (w.wings) return meadow(c, w.wings, this.pics);
-    if (w.cake) return bakery(c, w.cake, this.pics, paw);
+    if (w.cake) return bakery(c, w.cake, this.pics, paw, sound.mouth());
     if (w.paths?.finished || w.paths?.location === 'map') return clearing(c, w.paths, this.pics, paw);
     if (w.puzzle) return playBoard(c, w.puzzle, this.pics, paw);
     if (w.paths?.location === 'door') return door(c, w.trace, this.pics);

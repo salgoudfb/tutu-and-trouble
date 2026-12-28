@@ -1,3 +1,4 @@
+import { chefTimes, readOrder } from '../src/tv/chef.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Cake } from '../src/tv/cake.ts';
@@ -16,6 +17,7 @@ test('every birthday order has one solution and a fresh opening fruit on replay'
       assert.equal(g.plates.filter((row) => [...(g.base + row)].sort().join('') === g.order).length, 1);
       assert.ok(g.order.length <= 8 && g.base.length >= 1);
       assert.equal(new Set(g.order).size, n === 0 ? 1 : 2);
+      for (const phrase of readOrder(g)) assert.ok(phrase in chefTimes);
       const tray = g.tray;
       assert.ok(isTray(tray));
       g.advance(0.1, 0, false, (g.answer + 1) % 3);
@@ -56,4 +58,20 @@ test('a finished cake has its own persistent star and returns to the islands', (
   p.back(0, false);
   assert.equal(p.location, 'islands');
   assert.ok(new Paths([...p.stars].join(',')).stars.has('cake'));
+});
+
+
+test('the chef reads the whole card in display order, never the missing quantity', () => {
+  const g = new Cake();
+  g.base = '00';
+  g.order = '00000';
+  assert.deepEqual(readOrder(g), ['welcome', 'erdbeere5', 'which']);
+  g.round = 1;
+  g.base = '22';
+  g.order = '1222';
+  assert.deepEqual(readOrder(g), ['kirsche1', 'zitrone3']);
+  g.round = 2;
+  g.base = '0011';
+  g.order = '00001111';
+  assert.deepEqual(readOrder(g), ['erdbeere4', 'kirsche4']);
 });

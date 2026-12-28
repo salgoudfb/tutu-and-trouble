@@ -1,3 +1,4 @@
+import { chefTimes, type ChefLine } from './chef.ts';
 const speech = {
   affe:1,esel:1,katze:1,zebra:1,apfel:1,erdbeere:1,kirsche:1,zitrone:1,sechs:1,sieben:1,acht:1,neun:1,zehn:1,fehlen:1,zuviel:1,
   hunger: 1,
@@ -38,8 +39,54 @@ class ForestAudio {
   private nearWater = false;
   private started = 0;
   private speaking = 0;
+  private chefBank?: Promise<Map<ChefLine, AudioBuffer>>;
+  private dialogue = 0;
+
+  async chef(lines: ChefLine[]) {
+    this.stopLine();
+    const id = this.dialogue, ctx = this.ctx;
+    if (!ctx || !this.master) return;
+    // Load only on entering the bakery. A single decoded recording contains
+    // isolated phrases, so a mixed order needs no additional network trips.
+    this.chefBank ??= fetch('/woods/chef.mp3')
+      .then(r => r.arrayBuffer())
+      .then(data => ctx.decodeAudioData(data))
+      .then(bank => {
+        const clips = new Map<ChefLine, AudioBuffer>();
+        for (const [name, [start, end]] of Object.entries(chefTimes)) {
+          const from = Math.round(start * bank.sampleRate);
+          const length = Math.round(end * bank.sampleRate) - from;
+          const clip = ctx.createBuffer(1, length, bank.sampleRate);
+          clip.copyToChannel(bank.getChannelData(0).subarray(from, from + length), 0);
+          clips.set(name as ChefLine, clip);
+        }
+        return clips;
+      });
+    try {
+      const clips = await this.chefBank;
+      for (const name of lines) {
+        const buffer = clips.get(name);
+        if (!buffer || id !== this.dialogue || ctx.state !== 'running') return;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(this.master);
+        this.line = src;
+        this.started = ctx.currentTime;
+        await new Promise<void>(resolve => {
+          src.onended = () => resolve();
+          src.start();
+        });
+        if (this.line === src) this.line = undefined;
+      }
+    } catch {
+      this.chefBank = undefined;
+      console.warn('Chef audio unavailable');
+    }
+  }
   stopLine() {
+    this.dialogue++;
     this.line?.stop();
+    this.line = undefined;
   }
   water(on: boolean) {
     this.nearWater = on;
@@ -141,7 +188,7 @@ class ForestAudio {
       gain.gain.value = 0;
       this.mix();
     } else if (cue in speech) {
-      this.line?.stop();
+      this.stopLine();
       this.line = src;
       this.started = ctx.currentTime;
       // Keep the stream quiet through overlapping lines, then ease it back in.

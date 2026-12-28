@@ -1,0 +1,22 @@
+# Prepared for the Ghostwater host. Not deployed yet: see "Ghostwater" in README.md first.
+services:
+  tutu:
+    build: .
+    image: tutu-and-trouble:0.1.0
+    pull_policy: build
+    restart: unless-stopped
+    init: true
+    ports:
+      # Bound to one LAN address on purpose, because phones and the TV have to reach it.
+      - "${TUTU_LAN_IP:?Set TUTU_LAN_IP to the host's LAN address}:${TUTU_PORT:-8090}:8080"
+    environment:
+      PUBLIC_ORIGIN: http://${TUTU_LAN_IP}:${TUTU_PORT:-8090}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

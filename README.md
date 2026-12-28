@@ -4,7 +4,7 @@ A plush monster ballerina, fourteen mischievous babies and a tablet that can sen
 
 A cooperative adventure for early learners. A phone or tablet joins the TV by scanning a QR code. Children can play without reading. A wrong guess should earn a funny reaction and another go.
 
-**Two islands and seven games.** Choose the Whispering Woods or visit the royal bakery in the Kingdom of Cake.
+**Two islands and nine games.** Choose the Whispering Woods or visit the royal bakery in the Kingdom of Cake.
 
 Start with the [progress board](PROGRESS.md), the [implementation brief](docs/first-playable.md) and the [asset specification](docs/assets.md). The game opens on the island map. The longer adventure in the brief is still in development.
 
@@ -22,9 +22,13 @@ The chef says the totals in German, in the same order as the fruit on the card. 
 
 ### Whispering Woods
 
-All six woodland games are open. Choose a picture with the arrows and paw or click it directly.
+All eight woodland games are open. Choose a picture with the arrows and paw or click it directly.
 
 ![Six activities in Whispering Woods](docs/paths.jpg)
+
+**Mushroom Orchestra** is the seventh path. Listen to the two singing mushrooms and tap their pictures in order. Each success adds one note, up to four. A mistake repeats the phrase without a time limit. Press the curved arrow to hear it again. Desktop players can use 1–4 and Space.
+
+**Zauberwörter** is the ABC path. Spell the word you hear with the big alphabet keys. The curved arrow repeats it, backspace erases one letter and the tick checks an attempt. A correct word celebrates automatically. A physical keyboard also works. The game stores completion stars only. The public prompts are generic German words. Keep personal word lists and recordings outside version control.
 
 After the celebration, press the paw for another round (Nochmal), or move right and press it for home (Zurück). You can also click either symbol. Gold stars mark completed paths and stay visible on repeat visits. Only the completed path names are saved, in the TV browser's local storage for this site. A different preview URL or browser starts fresh. If storage is unavailable, stars last until reload.
 
@@ -116,7 +120,7 @@ Do not forward the port on the router. The game has no login beyond the pairing 
 
 | Chapter | Play | Learning |
 | --- | --- | --- |
-| Whispering Woods | Count apples, feed the oak, trace letters, complete patterns, match cards and paint butterflies | Counting and German initial sounds |
+| Whispering Woods | Count apples, feed the oak, trace letters, complete patterns, match cards paint butterflies, echo mushrooms and spell spoken words | Counting and German initial sounds |
 | Kingdom of Cake | Finish three royal birthday cakes | Quantities and addition |
 | Rainbow Isles | Repair colourful trails | Patterns |
 | Tick-Tock Town | Route little trains | Sequencing |

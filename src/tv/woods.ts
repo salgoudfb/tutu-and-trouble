@@ -1,3 +1,6 @@
+import { Lesson } from './lessons.ts';
+import { showLesson } from './concert.ts';
+import { words } from './words.ts';
 import { readOrder } from './chef.ts';
 import { Wings } from '../shared/wings.ts';
 import { meadow } from './meadow.ts';
@@ -33,6 +36,8 @@ export const files = [
   'cake.webp',
   'meadow.webp',
   'chef.webp',
+  'concert.webp',
+  'singers.webp',
 ];
 function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGradient) {
   c.save();
@@ -52,6 +57,7 @@ function paw(c: Ctx, x: number, y: number, r: number, color: string | CanvasGrad
 export class Woods {
   private previousQuestions: string[] = [];
   private previousFruit = { pairs: -1, pattern: -1 };
+  private previous = {spell:-1,echo:-1};
   private previousOrder = '';
   private previousTarget = 0;
   private previousLetter = '';
@@ -127,6 +133,11 @@ export class Woods {
       const stop = replay ? p.selectedStop : p.choose(dt, dir, press);
       if (!stop) return;
       sound.water(stop === 'apples');
+      if(stop==='spell'||stop==='echo'){
+        const g=w.lesson=new Lesson(stop,this.previous[stop]);
+        this.previous[stop]=stop==='spell'?g.word:g.notes[0]!;
+        if(stop==='echo')sound.lesson('voice',words.length);
+      }
       if (stop === 'butterfly') w.wings = new Wings();
       if (stop === 'door') {
         const pool = this.previousLetter ? alphabet.replace(this.previousLetter, '') : 'A';
@@ -147,6 +158,10 @@ export class Woods {
         this.previousTarget = w.apples.target;
         sound.play('help');
       }
+      return;
+    }
+    if(w.lesson){
+      if(w.lesson.tick(dt,sound.lesson))this.back(w,dir,true);
       return;
     }
     if (w.wings) {
@@ -193,6 +208,7 @@ export class Woods {
   }
   draw(c: Ctx, w: World, _dt: number) {
     if (w.paths?.location === 'islands') return islands(c, w.paths, this.pics, paw);
+    if(w.lesson)return showLesson(c,w.lesson,this.pics);
     if (w.wings) return meadow(c, w.wings, this.pics);
     if (w.cake) return bakery(c, w.cake, this.pics, paw, sound.mouth());
     if (w.paths?.finished || w.paths?.location === 'map') return clearing(c, w.paths, this.pics, paw);

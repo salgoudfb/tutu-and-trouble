@@ -9,7 +9,8 @@ Section 4 of the original adventure plan, kept here as a design backlog. The TV 
 - [x] Pick a fruit plate to complete a birthday order on the TV.
 - [ ] Sweep a magical torch around a dark cave.
 - [ ] Arrange shapes to repair a coral reef.
-- [ ] Tap musical pads to echo a pattern.
+- [x] Tap four mushroom singers to echo a growing pattern.
+- [x] Spell a spoken word on an alphabet keyboard.
 - [ ] Tilt a watering can to help a plant grow.
 - [x] Finger-paint a butterfly and watch it flutter onto Tutu’s nose on the TV.
 - [ ] Follow clues on a treasure map.

@@ -106,6 +106,17 @@ for (let j = 0; j < 80; j++)
     sample.pixels[j * 48 + i] = [2, 1, 7, 6, 5][Math.floor(Math.hypot(i - 34, j - 12) / 9) % 5]!;
 function icon(c: C, p: Pics, i: number) {
   const stop = stops[i];
+  if(stop==='echo'){
+    c.drawImage(p[19]!,0,0,360,480,-81,-77,118,158);
+    title(c,'♫',42,14,55);
+  }
+  if(stop==='spell') {
+    title(c,'ABC',0,9,47);
+    for(let n=0;n<10;n++){
+      c.fillStyle='#ffdc8a';
+      c.fillRect((n%5-2)*19-7,25+Math.floor(n/5)*17,14,12);
+    }
+  }
   if (stop === 'tree') c.drawImage(p[9]!, 469, 0, 738, 738, -94, -89, 188, 188);
   if (stop === 'apples') {
     fruit(c, p, 3, 0, -12, 134);
@@ -142,7 +153,7 @@ function icon(c: C, p: Pics, i: number) {
     }
   }
 }
-const visible = Math.min(stops.length, 6),
+const visible = Math.min(stops.length, 8),
   centre = (visible - 1) / 2,
   spacing = 1152 / visible;
 function firstVisible(p: Paths) {
@@ -166,7 +177,7 @@ export function tapMenu(p: Paths, x: number, y: number) {
   }
   if (p.location !== 'map' || p.travel) return false;
   const n = Math.round((x - 640) / spacing + centre);
-  if (n < 0 || n >= visible || Math.hypot(x - 640 - (n - centre) * spacing, y - 228) > 95) return false;
+  if (n < 0 || n >= visible || Math.hypot(x - 640 - (n - centre) * spacing, y - 228) > spacing/2) return false;
   p.selected = firstVisible(p) + n;
   return true;
 }
@@ -218,7 +229,7 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
     const active = i === p.selected,
       x = xAt(i),
       y = 228 + (active ? sin(t * 4) * 4 : 0),
-      r = active ? 98 : 82;
+      r = active ? 74 : 62;
     c.save();
     c.translate(x, y);
     medal(c, 0, 0, r, active, active ? '#0c7973' : '#18474a');
@@ -233,7 +244,7 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
       disc(c, -r * 0.68, -r * 0.68, 30, '#124244');
       star(c, -r * 0.68, -r * 0.68, 24);
     }
-    if (active && !u) pawBadge(c, 74, 72, paw, t);
+    if (active && !u) pawBadge(c, 49, 60, paw, t);
     c.restore();
   }
   const x = xAt(p.position),

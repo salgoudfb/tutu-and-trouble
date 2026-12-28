@@ -1,3 +1,5 @@
+import { lessonHit } from './concert.ts';
+import { sound } from './sound.ts';
 import {bindWings} from '../shared/wings.ts';
 import {tapMenu} from './clearing.ts';
 import {bindTrace} from '../shared/trace.ts';
@@ -70,9 +72,22 @@ export class Bridge extends Phaser.Scene {
       this.woods = new Woods(files.map(f => this.textures.get(f).getSourceImage() as HTMLImageElement));
       this.woods.init(this.world);
       const canvas=this.game.canvas;
+      window.addEventListener('keydown',e=>{
+        const g=this.world.lesson;
+        if(!g||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+        const key=e.key==='Backspace'?'erase':e.key==='Enter'?'check':e.key===' '?'hear':
+          g.kind==='spell'&&/^[a-z]$/i.test(e.key)?e.key.toUpperCase():
+          g.kind==='echo'&&/^[1-4]$/.test(e.key)?String(Number(e.key)-1):'';
+        if(key){e.preventDefault();g.key(key,sound.lesson);}
+      });
       canvas.addEventListener('pointerdown',e=>{
         if(!e.isPrimary || e.button!==0)return;
         const b=canvas.getBoundingClientRect();
+        if(this.world.lesson){
+          const g=this.world.lesson;
+          g.key(lessonHit(g,1280*(e.clientX-b.left)/b.width,720*(e.clientY-b.top)/b.height),sound.lesson);
+          return;
+        }
         if(this.world.cake){
           const x=1280*(e.clientX-b.left)/b.width,y=720*(e.clientY-b.top)/b.height;
           const i=Math.round((x-640)/405)+1;
@@ -175,6 +190,8 @@ export class Bridge extends Phaser.Scene {
         if(this.world.paths?.location==='door')this.world.trace.merge(gate.ink);
         gate.ink=undefined;
       }
+      for(const key of gate.keys)this.world.lesson?.key(key,sound.lesson);
+      gate.keys.length=0;
       if(gate.takeHome())this.woods.back(this.world,dir,false);
       else this.woods.advance(this.world,elapsed,dir,pressed,this.plate??gate.plate);
       this.plate=gate.plate=undefined;

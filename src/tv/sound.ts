@@ -21,6 +21,7 @@ const speech = {
   danke: 1,
 };
 const levels = {
+  words:1, plink:1,
   ...speech,
   brook: 0.12,
   step: 0.36,
@@ -39,6 +40,29 @@ class ForestAudio {
   private nearWater = false;
   private started = 0;
   private speaking = 0;
+  private nextVoice?:number;
+  lesson = (kind:'note'|'voice'|'stop', value:number) => {
+    if(kind==='stop')return this.stopLine();
+    const ctx=this.ctx, bank=this.clips.get(kind==='note'?'plink':'words');
+    if(kind==='voice')this.stopLine();
+    if(!ctx||!this.master)return;
+    if(!bank){
+      if(kind==='voice')this.nextVoice=value;
+      return;
+    }
+    const src=ctx.createBufferSource();
+    src.buffer=bank;
+    src.connect(this.master);
+    if(kind==='note'){
+      src.playbackRate.value=[0.78,0.98,1.17,1.56][value]!;
+      src.start();
+    }else{
+      this.line=src;
+      this.started=ctx.currentTime-2*value;
+      src.onended=()=>{if(this.line===src)this.line=undefined;};
+      src.start(0,2*value,1.99);
+    }
+  };
   private chefBank?: Promise<Map<ChefLine, AudioBuffer>>;
   private dialogue = 0;
 
@@ -84,6 +108,7 @@ class ForestAudio {
     }
   }
   stopLine() {
+    this.nextVoice=undefined;
     this.dialogue++;
     this.line?.stop();
     this.line = undefined;
@@ -161,6 +186,7 @@ class ForestAudio {
         .then((buf) => ctx.decodeAudioData(buf))
         .then((clip) => {
           this.clips.set(cue, clip);
+          if(cue==='words' && this.nextVoice!==undefined)this.lesson('voice',this.nextVoice);
           if (cue === 'jump' && performance.now() - this.pendingJump < 220) this.play('jump');
           if (cue === 'brook') this.play(cue);
         })

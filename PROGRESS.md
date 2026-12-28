@@ -63,3 +63,9 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 - [x] Build and verify signed Leanback launcher with remembered server address, retry and Back navigation.
 - [x] Scan a rendered QR in Chromium, pair a touch browser, return to islands and verify solo preview help.
 - [ ] Test installation, remote input, audio, drawing and reconnect on a physical Android TV with Ghostwater.
+
+## 06 • Mushroom Orchestra and Zauberwörter
+
+- [x] Show all eight paths, including a four-singer echo game and a spoken spelling game.
+- [x] Check QR pairing, retry, all three musical rounds, controller reload and doubled letters in Chromium.
+- [ ] Check timing, audibility and finger reach on a physical tablet and TV.

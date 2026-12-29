@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { join } from 'node:path';
 import QRCode from 'qrcode';
@@ -51,10 +51,18 @@ export function createGame({ config, publicDir, assetsDir, log = () => {}, qr = 
     const path = (req.url ?? '/').split('?')[0]!;
     try {
       if (path === '/') { res.writeHead(302, { ...HEADERS, Location: '/tv' }); return void res.end(); }
+      // Optional home recordings. Only expose the numbered prompt files on the game LAN.
+      const voices=join(assetsDir,'voices');
+      if(path==='/voices'){
+        const ids=Array.from({length:13},(_,i)=>i).filter(i=>existsSync(join(voices,i+'.wav')));
+        return reply(200,'application/json',JSON.stringify(ids));
+      }
+      const voice=/^\/voices\/([0-9]|1[0-2])\.wav$/.exec(path);
+      if(voice)return reply(200,'audio/wav',readFileSync(join(voices,voice[1]+'.wav')));
       if (path === '/health') return reply(200, 'application/json', '{"ok":true}');
       if (path === '/assets/manifest.json') return reply(200, 'application/json', JSON.stringify(manifest(assetsDir)));
-      if (['brook','jump','wood','step','find','help','eins','zwei','drei','vier','fuenf','danke','hunger','maus','baer','nase','banane','melone','nuss','hatschi','lecker','satt','affe','esel','katze','zebra','apfel','erdbeere','kirsche','zitrone','sechs','sieben','acht','neun','zehn','fehlen','zuviel'].some(n=>path==='/woods/'+n+'.mp3')) return reply(200,'audio/mpeg',readFileSync(join(publicDir,path)));
-      if (/^\/woods\/(?:(?:woods|friends|baby|jump|river|apples|tree|fruit)\.png|(?:walk|run|idle|paths|smile|door|meadow|snacks|cake|bakery|islands)\.webp)$/.test(path)) {
+      if (['menu','sweets','words','plink','chef','brook','jump','wood','step','find','help','eins','zwei','drei','vier','fuenf','danke','hunger','maus','baer','nase','banane','melone','nuss','hatschi','lecker','satt','affe','esel','katze','zebra','apfel','erdbeere','kirsche','zitrone','sechs','sieben','acht','neun','zehn','fehlen','zuviel'].some(n=>path==='/woods/'+n+'.mp3')) return reply(200,'audio/mpeg',readFileSync(join(publicDir,path)));
+      if (/^\/woods\/(?:(?:woods|friends|baby|jump|river|apples|tree|fruit)\.png|(?:walk|run|idle|paths|smile|door|meadow|snacks|cake|bakery|chef|plaza|gelato|chocolate|guests|tutu-wave|tutu-curtsy|tutu-celebrate|pink|mint-waiting|violet-waiting|pink-yum|mint-yum|violet-yum|treats|concert|singers|chef-motion|oak-motion|heart-singer|star-singer|moon-singer|flower-singer|islands)\.webp)$/.test(path)) {
         return reply(200, path.endsWith('.png') ? 'image/png' : 'image/webp', readFileSync(join(publicDir, path)));
       }
       const page = pages[path];

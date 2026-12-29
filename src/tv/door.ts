@@ -27,7 +27,7 @@ export function door(c: CanvasRenderingContext2D, g: Trace, pics: HTMLImageEleme
     c.save();
     c.translate(640, 577);
     const age = g.celebration - 0.89;
-    tutu(c, pics, g.time, 369, 'jump', age < 1.17 ? age : age - 1.17);
+    tutu(c, pics, g.time, 369, 'celebrate', age);
     c.restore();
     c.fillStyle = 'rgba(255,244,154,' + (1 - u) + ')';
     c.fillRect(400, 0, 480, 600);

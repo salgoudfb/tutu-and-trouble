@@ -1,5 +1,6 @@
-export const stops = ['apples', 'tree', 'door', 'pattern', 'pairs', 'butterfly'] as const;
-type Stop = (typeof stops)[number] | 'cake';
+export const stops = ['apples', 'tree', 'door', 'butterfly', 'echo', 'spell'] as const;
+export const desserts = ['pattern', 'pairs', 'cake', 'ice', 'balance'] as const;
+export type Stop = (typeof stops)[number] | (typeof desserts)[number];
 export const progressKey = 'tutu.woods.stars.v1';
 export class Paths {
   island = 0;
@@ -28,10 +29,16 @@ export class Paths {
   lastDir = 0;
   stars = new Set<Stop>();
   constructor(saved = '') {
-    for (const stop of [...stops, 'cake'] as const) if (saved.split(',').includes(stop)) this.stars.add(stop);
+    for (const stop of [...stops, ...desserts] as const) if (saved.split(',').includes(stop)) this.stars.add(stop);
+  }
+  get routes():readonly Stop[]{return this.island ? desserts : stops;}
+  openMap(){
+    this.location='map';
+    this.position=this.selected=2;
+    this.travel=this.time=0;
   }
   get selectedStop() {
-    return stops[this.selected]!;
+    return this.routes[this.selected]!;
   }
   choose(dt: number, dir: number, press: boolean) {
     this.time += dt;
@@ -46,7 +53,7 @@ export class Paths {
       }
     } else {
       if (dir && dir !== this.lastDir) {
-        this.selected = Math.min(stops.length - 1, Math.max(0, this.selected + Math.sign(dir)));
+        this.selected = Math.min(this.routes.length - 1, Math.max(0, this.selected + Math.sign(dir)));
       }
       if (press) {
         this.travel = 0.001;
@@ -59,7 +66,7 @@ export class Paths {
     if (won && this.location !== 'map' && this.location !== 'islands') this.stars.add(this.location);
     this.finished = false;
     this.location =
-      this.location === 'cake' || this.location === 'map' || this.location === 'islands' ? 'islands' : 'map';
+      this.location === 'map' || this.location === 'islands' ? 'islands' : 'map';
     this.travel = 0;
     this.time = 0;
     this.lastDir = dir;

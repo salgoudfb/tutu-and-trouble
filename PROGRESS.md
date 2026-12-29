@@ -47,6 +47,7 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 
 - [x] Travel between two islands and show completion stars for each.
 - [x] Finish three birthday orders with one or two fruit types. Each choice set has one solution.
+- [x] Give the pastry chef a German voice and animate his smile from the audio. Read totals in card order and interrupt the request on a choice or exit.
 - [x] Choose a plate on the controller, reload mid-order, replay and return to the woods. Tested with emulated devices and desktop input.
 - [ ] Check whether a first-time player understands that the order includes the fruit already on the cake.
 
@@ -62,3 +63,21 @@ Mark tasks complete only after checking the result. Add a commit, test result or
 - [x] Build and verify signed Leanback launcher with remembered server address, retry and Back navigation.
 - [x] Scan a rendered QR in Chromium, pair a touch browser, return to islands and verify solo preview help.
 - [ ] Test installation, remote input, audio, drawing and reconnect on a physical Android TV with Ghostwater.
+
+## 06 • Mushroom Orchestra and Zauberwörter
+
+- [x] Show all eight paths, including a four-singer echo game and a spoken spelling game.
+- [x] Check QR pairing, retry, all three musical rounds, controller reload and doubled letters in Chromium.
+- [ ] Check timing, audibility and finger reach on a physical tablet and TV.
+
+## 07 • Longer sessions
+
+- [x] Five distinct spelling words per game and ten orchestra levels, with progress stars on the TV.
+- [x] Replace drawn-out spelling prompts with spoken German sentences. Optional numbered WAV recordings in assets/voices replace individual prompts on the LAN.
+
+## 08 • Tortenreich
+
+- [x] Give the island its own plaza. Move fruit patterns and pairs there with their existing stars.
+- [x] Serve five German ice cream orders and balance five chocolate orders with touch or keyboard controls.
+- [x] Test both games with a browser controller paired by QR, including a reload during play.
+- [ ] Check the mix and controller layout on the living-room TV and tablet.

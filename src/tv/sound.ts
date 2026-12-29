@@ -1,3 +1,4 @@
+import { chefTimes, type ChefLine } from './chef.ts';
 const speech = {
   affe:1,esel:1,katze:1,zebra:1,apfel:1,erdbeere:1,kirsche:1,zitrone:1,sechs:1,sieben:1,acht:1,neun:1,zehn:1,fehlen:1,zuviel:1,
   hunger: 1,
@@ -20,6 +21,7 @@ const speech = {
   danke: 1,
 };
 const levels = {
+  words:1, plink:1,
   ...speech,
   brook: 0.12,
   step: 0.36,
@@ -35,11 +37,120 @@ class ForestAudio {
   private pendingJump = -Infinity;
   private muted = false;
   private brook?: GainNode;
+  private music?: GainNode;
+  private onMap=false;
+  menu(on:boolean) {
+    if(this.onMap===on)return;
+    this.onMap=on;
+    this.fadeMenu();
+  }
+  private fadeMenu(){
+    if(!this.ctx||!this.music)return;
+    const gain=this.music.gain, now=this.ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(this.onMap ? .31 : 0,now,this.onMap ? .38 : .075);
+  }
   private nearWater = false;
   private started = 0;
   private speaking = 0;
+  private localWords=new Map<number,AudioBuffer>();
+  private nextVoice?:number;
+  lesson = (kind:'note'|'voice'|'stop', value:number) => {
+    if(kind==='stop')return this.stopLine();
+    const ctx=this.ctx, bank=this.clips.get(kind==='note'?'plink':'words');
+    if(kind==='voice')this.stopLine();
+    if(!ctx||!this.master)return;
+    if(!bank){
+      if(kind==='voice')this.nextVoice=value;
+      return;
+    }
+    const src=ctx.createBufferSource();
+    const recording=kind==='voice'?this.localWords.get(value):undefined;
+    src.buffer=recording??bank;
+    src.connect(this.master);
+    if(kind==='note'){
+      src.playbackRate.value=[0.78,0.98,1.17,1.56][value]!;
+      src.start();
+    }else{
+      this.line=src;
+      this.started=ctx.currentTime-(recording?0:2*value);
+      src.onended=()=>{if(this.line===src)this.line=undefined;};
+      if(recording)src.start();
+      else src.start(0,2*value,1.99);
+    }
+  };
+  private shopAudio?:Promise<AudioBuffer>;
+  sweets=(lines:number[])=>{
+    this.stopLine();
+    const id=this.dialogue, ctx=this.ctx, master=this.master;
+    if(!ctx||!master)return;
+    if(!lines.length){this.play('wood',.55);return;}
+    this.shopAudio??=fetch('/woods/sweets.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b));
+    void this.shopAudio.then(async bank=>{
+      for(const i of lines){
+        if(id!==this.dialogue||ctx.state!=='running')return;
+        const src=ctx.createBufferSource();
+        src.buffer=bank;
+        src.connect(master);
+        this.line=src;
+        this.started=ctx.currentTime-2.5*i;
+        await new Promise<void>(resolve=>{
+          src.onended=()=>resolve();
+          src.start(0,2.5*i,2.48);
+        });
+        if(this.line===src)this.line=undefined;
+      }
+    }).catch(()=>{this.shopAudio=undefined;console.warn('Dessert audio unavailable');});
+  };
+  private chefBank?: Promise<Map<ChefLine, AudioBuffer>>;
+  private dialogue = 0;
+
+  async chef(lines: ChefLine[]) {
+    this.stopLine();
+    const id = this.dialogue, ctx = this.ctx;
+    if (!ctx || !this.master) return;
+    // Load only on entering the bakery. A single decoded recording contains
+    // isolated phrases, so a mixed order needs no additional network trips.
+    this.chefBank ??= fetch('/woods/chef.mp3')
+      .then(r => r.arrayBuffer())
+      .then(data => ctx.decodeAudioData(data))
+      .then(bank => {
+        const clips = new Map<ChefLine, AudioBuffer>();
+        for (const [name, [start, end]] of Object.entries(chefTimes)) {
+          const from = Math.round(start * bank.sampleRate);
+          const length = Math.round(end * bank.sampleRate) - from;
+          const clip = ctx.createBuffer(1, length, bank.sampleRate);
+          clip.copyToChannel(bank.getChannelData(0).subarray(from, from + length), 0);
+          clips.set(name as ChefLine, clip);
+        }
+        return clips;
+      });
+    try {
+      const clips = await this.chefBank;
+      for (const name of lines) {
+        const buffer = clips.get(name);
+        if (!buffer || id !== this.dialogue || ctx.state !== 'running') return;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(this.master);
+        this.line = src;
+        this.started = ctx.currentTime;
+        await new Promise<void>(resolve => {
+          src.onended = () => resolve();
+          src.start();
+        });
+        if (this.line === src) this.line = undefined;
+      }
+    } catch {
+      this.chefBank = undefined;
+      console.warn('Chef audio unavailable');
+    }
+  }
   stopLine() {
+    this.nextVoice=undefined;
+    this.dialogue++;
     this.line?.stop();
+    this.line = undefined;
   }
   water(on: boolean) {
     this.nearWater = on;
@@ -53,6 +164,7 @@ class ForestAudio {
     if (!this.nearWater) gain.setValueAtTime(0, now);
     else gain.setTargetAtTime(levels.brook * (this.speaking ? 0.45 : 1), now, this.speaking ? 0.035 : 0.3);
   }
+  get lineActive() { return !!this.line && this.ctx?.state === "running"; }
   // Sample an 80 ms window of the active recording at the audio clock.
   mouth() {
     const buffer = this.line?.buffer;
@@ -107,6 +219,25 @@ class ForestAudio {
       button.textContent = this.muted ? 'Unmute' : 'Mute';
       adjust();
     });
+    // One looping source across all menus. Master mute and visibility apply to it too.
+    void fetch('/woods/menu.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buffer=>{
+      const theme=ctx.createBufferSource();
+      theme.buffer=buffer;
+      theme.loop=true;
+      this.music=ctx.createGain();
+      this.music.gain.value=0;
+      theme.connect(this.music).connect(master);
+      theme.start();
+      this.fadeMenu();
+    }).catch(()=>console.warn('Menu theme unavailable'));
+    if(location.pathname==='/tv'||location.pathname==='/tutu'){
+      void fetch('/voices').then(r=>r.json()).then((indices:number[])=>{
+        for(const i of indices){
+          void fetch('/voices/'+i+'.wav').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))
+            .then(clip=>this.localWords.set(i,clip)).catch(()=>console.warn('Invalid voice clip',i));
+        }
+      }).catch(()=>{ /* The supplied prompts are always available. */ });
+    }
     for (const cue of Object.keys(levels) as Cue[]) {
       const url = typeof embeddedSounds === 'undefined' ? '/woods/' + cue + '.mp3' : embeddedSounds[cue];
       void fetch(url)
@@ -114,6 +245,7 @@ class ForestAudio {
         .then((buf) => ctx.decodeAudioData(buf))
         .then((clip) => {
           this.clips.set(cue, clip);
+          if(cue==='words' && this.nextVoice!==undefined)this.lesson('voice',this.nextVoice);
           if (cue === 'jump' && performance.now() - this.pendingJump < 220) this.play('jump');
           if (cue === 'brook') this.play(cue);
         })
@@ -141,7 +273,7 @@ class ForestAudio {
       gain.gain.value = 0;
       this.mix();
     } else if (cue in speech) {
-      this.line?.stop();
+      this.stopLine();
       this.line = src;
       this.started = ctx.currentTime;
       // Keep the stream quiet through overlapping lines, then ease it back in.

@@ -1,5 +1,5 @@
 import { arrow, disc, fruit, pawBadge, rounded, star, title, type Paw } from './clearing.ts';
-import { stops, type Paths } from './paths.ts';
+import { desserts, stops, type Paths } from './paths.ts';
 import type { Cake } from './cake.ts';
 import { tutu } from './tutu.ts';
 type C = CanvasRenderingContext2D;
@@ -37,7 +37,7 @@ export function islands(c: C, p: Paths, pics: Pics, paw: Paw) {
   c.save();
   c.translate(x, 407 - 52 * sin(PI * p.crossing));
   c.scale(running ? (p.island ? 1 : -1) : p.island ? -1 : 1, 1);
-  tutu(c, pics, p.time, 226, running ? 'run' : 'idle');
+  tutu(c, pics, p.time, 226, running ? 'run' : 'wave', p.time % 14);
   c.restore();
   for (let i = 0; i < 2; i++) {
     const lit = p.island === i,
@@ -45,11 +45,12 @@ export function islands(c: C, p: Paths, pics: Pics, paw: Paw) {
     panel(c, mid, 585, lit ? 445 : 401, 106, lit);
     title(c, i ? 'Tortenreich' : 'Flüsterwald', mid, 600, lit ? 46 : 40);
     if (lit) pawBadge(c, mid + 195, 543, paw, p.time);
-    const count = i ? 1 : stops.length;
+    const games=i?desserts:stops;
+    const count = games.length;
     for (let j = 0; j < count; j++) {
       const sx = mid + 46 * (j - (count - 1) / 2);
       disc(c, sx, 658, 20, '#153e44');
-      if (p.stars.has(i ? 'cake' : stops[j]!)) star(c, sx, 658, 16);
+      if (p.stars.has(games[j]!)) star(c, sx, 658, 16);
       else disc(c, sx, 658, 7, '#ffe7aa80');
     }
   }
@@ -63,7 +64,62 @@ function topping(items: string, i: number) {
     n = lower ? items.length - top : top;
   return { x: 793 + ((i % top) - (n - 1) / 2) * 79, y: 241 + (rows === 1 ? 0 : lower ? 29 : -33) };
 }
-export function bakery(c: C, g: Cake, p: Pics, paw: Paw) {
+// Both poses share the same mouth corners. Only the space between the lips
+// opens, so his eyes, bow tie and the kitchen stay perfectly still.
+function chef(c: C, bg: HTMLImageElement, smile: HTMLImageElement, edge: number, voice: number) {
+  c.save();
+  c.scale(1280 / bg.width, 433 / edge);
+  c.translate(260, 372);
+  c.beginPath();
+  c.moveTo(20, 42);
+  c.bezierCurveTo(62, 31, 145, 24, 199, 12);
+  c.bezierCurveTo(232, 122, 59, 171, 20, 42);
+  c.clip();
+  c.drawImage(smile, 0, 0);
+  if (voice > 0.025) {
+    c.beginPath();
+    c.moveTo(33, 45);
+    c.bezierCurveTo(75, 88 - 52 * voice, 166, 72 - 40 * voice, 192, 22);
+    c.bezierCurveTo(173, 77 + 78 * voice, 68, 96 + 49 * voice, 33, 45);
+    c.clip();
+    c.drawImage(bg, 260, 372, 230, 124, 0, 0, 230, 124);
+  }
+  c.restore();
+}
+
+let kitchen: HTMLImageElement | undefined;
+const gestures = new WeakMap<Cake, { start: number, last: number, alpha: number, frame: number }>();
+
+// Keep the moving head separate from the speech pose, even between syllables.
+function waitForPlate(c: C, g: Cake, speaking: boolean) {
+  if (!kitchen) {
+    kitchen = new Image();
+    kitchen.src = "/woods/chef-motion.webp";
+  }
+  if (!kitchen.naturalWidth) return;
+  const t = g.time;
+  let pose = gestures.get(g);
+  if (!pose) {
+    pose = { start: t, last: t, alpha: 0, frame: 0 };
+    gestures.set(g, pose);
+  }
+  const dt = Math.max(0, t - pose.last);
+  pose.last = t;
+  if (speaking || g.phase !== 'pick') pose.start = t;
+  const age = (t - pose.start) % 7 - 0.25;
+  if (age >= 0 && age < 4) {
+    pose.frame = Math.floor(age * 10);
+    pose.alpha = Math.min(1, age * 6, (4 - age) * 4);
+  } else pose.alpha = Math.max(0, pose.alpha - dt * 7);
+  if (!pose.alpha) return;
+  c.save();
+  c.globalAlpha *= pose.alpha;
+  c.drawImage(kitchen, pose.frame % 8 * 480, Math.floor(pose.frame / 8) * 368,
+    480, 368, 0, 0, 720, 552 * 433 / 518.4);
+  c.restore();
+}
+
+export function bakery(c: C, g: Cake, p: Pics, paw: Paw, voice: number, speaking = false) {
   const bg = p[14]!;
   c.save();
   c.scale(c.canvas.width / 1280, c.canvas.height / 720);
@@ -74,15 +130,18 @@ export function bakery(c: C, g: Cake, p: Pics, paw: Paw) {
   const t = g.time,
     serve = g.phase === 'serve',
     last = serve && g.round === 2;
+  const grin = serve ? Math.max(0, Math.min(1, (g.elapsed - 0.6) * 5, (1.45 - g.elapsed) * 4)) : 0;
+  chef(c, bg, p[17]!, edge, Math.max(voice, grin));
+  waitForPlate(c, g, speaking);
   const added = serve ? g.plates[g.cursor]! : '',
     all = g.base + added;
   const topX = 793;
   // The order card shows quantities, never the missing number.
-  const kinds = [...new Set(g.order)];
+  const kinds = g.totals;
   panel(c, topX, 86, kinds.length === 1 ? 255 : 477, 118, true);
-  kinds.forEach((v, i) => {
+  kinds.forEach(({ fruit: v, count }, i) => {
     const x = topX + (i - (kinds.length - 1) / 2) * 228;
-    title(c, String([...g.order].filter((f) => f === v).length), x - 52, 109, 68);
+    title(c, String(count), x - 52, 109, 68);
     fruit(c, p, 4 + Number(v), x + 36, 86, 94);
   });
   if (kinds.length === 2) title(c, '+', topX, 103, 49);
@@ -154,7 +213,7 @@ export function bakery(c: C, g: Cake, p: Pics, paw: Paw) {
     if (last) {
       c.save();
       c.translate(361, 666);
-      tutu(c, p, t, 253, 'jump', g.elapsed - 0.81);
+      tutu(c, p, t, 253, 'celebrate', g.elapsed - 0.81);
       c.restore();
     }
     for (let i = 0; i < g.round + 1; i++) star(c, 795 + (i - g.round / 2) * 98, 592 + sin(t * 5 + i) * 6, 39);

@@ -1,12 +1,13 @@
 /** Messages between the TV, the server and the pad. The pad only ever describes buttons, never positions. */
 
+import { isPanel, isKey, type Panel } from './keys.ts';
 import { isPainting, type Painting } from './wings.ts';
 import { isInk, type Ink } from './trace.ts';
 export type Tray = `cake:${string}`;
 export function isTray(v: unknown): v is Tray {
   return typeof v === 'string' && /^cake:[pw][012](:[012]{1,4}){3}$/.test(v);
 }
-export type Paw = Painting | Tray | Ink | 'off' | 'find' | 'again';
+export type Paw = Panel | Painting | Tray | Ink | 'off' | 'find' | 'again';
 
 /** What the pad sends, e.g. {"seq":42,"x":1,"act":false}. */
 export interface PadInput {
@@ -16,6 +17,7 @@ export interface PadInput {
   home?: boolean;
   painting?: Painting;
   ink?: Ink;
+  key?: string;
   plate?: number;
 }
 
@@ -53,6 +55,7 @@ export function asInput(v: unknown): PadInput | undefined {
   const { seq, x, act } = v;
   if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0) return;
   if (typeof x !== 'number' || !(x >= -1 && x <= 1) || typeof act !== 'boolean') return;
+  if (isKey(v.key)) return {seq,x:0,act:false,key:v.key};
   if (isPainting(v.painting)) return { seq, x: 0, act: false, painting: v.painting };
   if (v.plate === 0 || v.plate === 1 || v.plate === 2) return { seq, x: 0, act: false, plate: v.plate };
   if (isInk(v.ink)) return { seq, x: 0, act: false, ink: v.ink };
@@ -74,7 +77,7 @@ export function asTvMessage(v: unknown): TvToServer | undefined {
   if (
     isObject(v) &&
     v.t === 'paw' &&
-    (isPainting(v.paw) ||
+    (isPanel(v.paw) || isPainting(v.paw) ||
       isTray(v.paw) ||
       isInk(v.paw) ||
       v.paw === 'off' ||

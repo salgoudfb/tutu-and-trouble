@@ -2,6 +2,8 @@ import { type Tree } from './tree.ts';
 const { sin, cos, PI } = Math;
 const unit = (x: number) => Math.max(0, Math.min(1, x));
 
+let brows: HTMLImageElement | undefined;
+
 export function glade(
   c: CanvasRenderingContext2D,
   g: Tree,
@@ -21,6 +23,20 @@ export function glade(
   const sneeze = feeding && !g.correct ? unit((age - 0.9) / 0.65) : 0;
   const shake = sin(PI * sneeze) * sin(20 * sneeze) * 9;
   c.drawImage(smile, -12 + shake, -7, 1304, 734);
+  // Feathered upper face only. Dialogue and bites own the lower face.
+  if (!brows) {
+    brows = new Image();
+    brows.src = "/woods/oak-motion.webp";
+  }
+  if (brows.naturalWidth) {
+    const beat = t % 5.7;
+    const frame = Math.min(39, Math.floor(beat * 10));
+    c.save();
+    c.globalAlpha *= unit(Math.min(beat, 4 - beat) * 5);
+    c.drawImage(brows, frame % 5 * 660, Math.floor(frame / 5) * 256, 660, 256,
+      -12 + shake + 310 * 1304 / 1280, -7, 660 * 1304 / 1280, 256 * 734 / 720);
+    c.restore();
+  }
   // Reveal the original mouth inside the closed smile. The moustache stays put.
   const bite = feeding ? unit(1 - Math.abs(age - 0.63) * 2.8) : 0;
   const open = Math.max(voice, bite);

@@ -1,3 +1,4 @@
+import {makePanel} from './keys.ts';
 import { Wings, bindWings, easel, isPainting, butterfly } from '../shared/wings.ts';
 import { bindTrace, isInk, Trace } from '../shared/trace.ts';
 import { isTray, CLOSE, parseJson, type Paw, REPEAT_MS, type ToPad } from '../shared/protocol.ts';
@@ -157,7 +158,19 @@ setInterval(() => {
     ws.send(JSON.stringify({ seq: seq++, x: 0, act: false, painting: lastSent }));
   }
 }, 70);
+const showKeys=makePanel(key=>{
+  if(joined&&ws?.readyState===WebSocket.OPEN)
+    ws.send(JSON.stringify({seq:seq++,x:0,act:false,key}));
+});
 function light(paw: Paw) {
+  if(showKeys(paw)){
+    if(pad.style.display!=='none'){held.clear();refresh();}
+    guide=undefined;
+    wings=undefined;
+    paint.hidden=board.hidden=plates.hidden=true;
+    pad.style.display='none';
+    return;
+  }
   paint.hidden = !isPainting(paw);
   if (isPainting(paw)) {
     const previousAck = ack;

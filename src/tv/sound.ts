@@ -164,6 +164,7 @@ class ForestAudio {
     if (!this.nearWater) gain.setValueAtTime(0, now);
     else gain.setTargetAtTime(levels.brook * (this.speaking ? 0.45 : 1), now, this.speaking ? 0.035 : 0.3);
   }
+  get lineActive() { return !!this.line && this.ctx?.state === "running"; }
   // Sample an 80 ms window of the active recording at the audio clock.
   mouth() {
     const buffer = this.line?.buffer;

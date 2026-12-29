@@ -225,7 +225,7 @@ export class Woods {
     if(w.shop)return counter(c,w.shop,this.pics);
     if(w.lesson)return showLesson(c,w.lesson,this.pics);
     if (w.wings) return meadow(c, w.wings, this.pics);
-    if (w.cake) return bakery(c, w.cake, this.pics, paw, sound.mouth());
+    if (w.cake) return bakery(c, w.cake, this.pics, paw, sound.mouth(), sound.lineActive);
     if (w.paths?.finished || w.paths?.location === 'map') return clearing(c, w.paths, this.pics, paw);
     if (w.puzzle) return playBoard(c, w.puzzle, this.pics, paw);
     if (w.paths?.location === 'door') return door(c, w.trace, this.pics);

@@ -87,7 +87,39 @@ function chef(c: C, bg: HTMLImageElement, smile: HTMLImageElement, edge: number,
   c.restore();
 }
 
-export function bakery(c: C, g: Cake, p: Pics, paw: Paw, voice: number) {
+let kitchen: HTMLImageElement | undefined;
+const gestures = new WeakMap<Cake, { start: number, last: number, alpha: number, frame: number }>();
+
+// Keep the moving head separate from the speech pose, even between syllables.
+function waitForPlate(c: C, g: Cake, speaking: boolean) {
+  if (!kitchen) {
+    kitchen = new Image();
+    kitchen.src = "/woods/chef-motion.webp";
+  }
+  if (!kitchen.naturalWidth) return;
+  const t = g.time;
+  let pose = gestures.get(g);
+  if (!pose) {
+    pose = { start: t, last: t, alpha: 0, frame: 0 };
+    gestures.set(g, pose);
+  }
+  const dt = Math.max(0, t - pose.last);
+  pose.last = t;
+  if (speaking || g.phase !== 'pick') pose.start = t;
+  const age = (t - pose.start) % 7 - 0.25;
+  if (age >= 0 && age < 4) {
+    pose.frame = Math.floor(age * 10);
+    pose.alpha = Math.min(1, age * 6, (4 - age) * 4);
+  } else pose.alpha = Math.max(0, pose.alpha - dt * 7);
+  if (!pose.alpha) return;
+  c.save();
+  c.globalAlpha *= pose.alpha;
+  c.drawImage(kitchen, pose.frame % 8 * 480, Math.floor(pose.frame / 8) * 368,
+    480, 368, 0, 0, 720, 552 * 433 / 518.4);
+  c.restore();
+}
+
+export function bakery(c: C, g: Cake, p: Pics, paw: Paw, voice: number, speaking = false) {
   const bg = p[14]!;
   c.save();
   c.scale(c.canvas.width / 1280, c.canvas.height / 720);
@@ -100,6 +132,7 @@ export function bakery(c: C, g: Cake, p: Pics, paw: Paw, voice: number) {
     last = serve && g.round === 2;
   const grin = serve ? Math.max(0, Math.min(1, (g.elapsed - 0.6) * 5, (1.45 - g.elapsed) * 4)) : 0;
   chef(c, bg, p[17]!, edge, Math.max(voice, grin));
+  waitForPlate(c, g, speaking);
   const added = serve ? g.plates[g.cursor]! : '',
     all = g.base + added;
   const topX = 793;

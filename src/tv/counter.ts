@@ -20,7 +20,14 @@ export function counterHit(g:Shop,x:number,y:number){
   const i=Math.round((x-640)/step+mid);
   return Math.abs(y-617)<75&&Math.abs(x-(640+(i-mid)*step))<step*.46?controls(g)[i]??'':'';
 }
+// Load only at the parlour. Keep the original customer while decoding or offline.
+let pink: HTMLImageElement | undefined;
 function ice(c:C,g:Shop,p:Pics){
+  if(!pink){
+    pink=new Image();
+    pink.src='/woods/pink.webp';
+  }
+  const live=g.guest===0 && pink.complete && pink.naturalWidth===3712;
   const serving=g.phase==='serve';
   // The cut edge of each 450px portrait stays below the marble, even at peak lift.
   const beat=g.time*(2.5+.23*g.guest);
@@ -37,7 +44,14 @@ function ice(c:C,g:Shop,p:Pics){
   c.save();
   c.translate(x,y);
   c.rotate(tilt);
-  c.drawImage(p[23]!,450*g.guest,0,450,450,-219,-219,438,438);
+  if(live){
+    // Leave a quiet beat between looks. Return to the neutral pose for the bite.
+    const frame=Math.min(47,Math.floor(g.time*12)%68);
+    const neutral=serving ? clamp(g.age*3) : frame>=47 ? clamp((g.time*12%68-47)/3) : 0;
+    const draw=(n:number)=>c.drawImage(pink!,464*(n%8),464*Math.floor(n/8),464,464,-219,-219,438,438);
+    if(neutral<1)draw(frame);
+    if(neutral>0){c.globalAlpha=neutral;draw(0);}
+  }else c.drawImage(p[23]!,450*g.guest,0,450,450,-219,-219,438,438);
   c.restore();
   c.drawImage(p[21]!,0,567,1440,243,0,504,1280,216);
   c.save();
@@ -61,7 +75,7 @@ function ice(c:C,g:Shop,p:Pics){
   }
   const wobble=g.phase==='retry'?11*Math.sin(32*g.age):0;
   const flight=serving?clamp((g.age-.4)/.7):0;
-  const eat=clamp((g.age-1.08)/.38);
+  const eat=serving?clamp((g.age-1.08)/.38):0;
   c.save();
   c.translate(909+wobble+(mouthX-909)*flight,427+(mouthY-427)*flight-126*Math.sin(Math.PI*flight));
   const scale=(1-.66*flight)*(1-eat);

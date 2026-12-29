@@ -91,6 +91,7 @@ export class Woods {
   }
   advance(w: World, dt: number, dir: number, press: boolean, plate?: number) {
     const p = w.paths!;
+    sound.menu(p.location==='islands'||p.location==='map');
     dt = Math.min(0.25, dt);
     let replay = false;
     if (p.finished) {

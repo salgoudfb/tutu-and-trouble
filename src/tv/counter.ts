@@ -22,10 +22,33 @@ export function counterHit(g:Shop,x:number,y:number){
 }
 function ice(c:C,g:Shop,p:Pics){
   const serving=g.phase==='serve';
-  const hop=serving?Math.abs(Math.sin(g.age*7))*23:Math.sin(g.time*3)*3;
-  const x=254, y=311-hop;
-  c.drawImage(p[23]!,450*g.guest,0,450,450,x-208,y-207,416,416);
-  c.drawImage(p[21]!,0,576,1440,234,0,512,1280,208);
+  // The cut edge of each 450px portrait stays below the marble, even at peak lift.
+  const beat=g.time*(2.5+.23*g.guest);
+  const eager=g.stack.length/5;
+  const taste=serving?clamp((g.age-.65)*2)*clamp((1.68-g.age)*4):0;
+  const happy=serving?clamp((g.age-1.42)*5):0;
+  const hop=happy*Math.abs(Math.sin((g.age-1.42)*8))*24;
+  const pop=g.drop>0?Math.sin(Math.PI*g.drop/.27):0;
+  const tilt=g.phase==='retry'?-.12*Math.sin(Math.PI*g.age/.78):
+    .028*Math.sin(beat)+.035*eager+.068*taste;
+  const x=223+16*eager+19*taste+4*Math.sin(beat*.72);
+  const y=359+94*(1-clamp(g.age*3.1))**2*Number(g.phase==='pick'&&!g.stack.length)
+    -hop-7*pop-4*Math.sin(beat)-8*eager;
+  c.save();
+  c.translate(x,y);
+  c.rotate(tilt);
+  c.drawImage(p[23]!,450*g.guest,0,450,450,-219,-219,438,438);
+  c.restore();
+  c.drawImage(p[21]!,0,567,1440,243,0,504,1280,216);
+  c.save();
+  c.translate(x,506);
+  c.scale(1,.08);
+  const shade=c.createRadialGradient(0,0,0,0,0,164);
+  shade.addColorStop(0,'#742b3666');shade.addColorStop(1,'#742b3600');
+  c.fillStyle=shade;c.fillRect(-165,-165,330,330);
+  c.restore();
+  const mouthX=x+[16,9,-7][g.guest]!-54*tilt;
+  const mouthY=y+54;
   // A thought bubble and the finished cone read in the same bottom-to-top order.
   for(const [a,b,r] of [[359,202,9],[389,177,14],[424,144,20]] as const)disc(c,a,b,r,'#fff8df');
   box(c,545,222,193,371,'#fff9e9');
@@ -40,7 +63,7 @@ function ice(c:C,g:Shop,p:Pics){
   const flight=serving?clamp((g.age-.4)/.7):0;
   const eat=clamp((g.age-1.08)/.38);
   c.save();
-  c.translate(909+wobble-625*flight,427-83*flight-138*Math.sin(Math.PI*flight)-hop*flight);
+  c.translate(909+wobble+(mouthX-909)*flight,427+(mouthY-427)*flight-126*Math.sin(Math.PI*flight));
   const scale=(1-.66*flight)*(1-eat);
   c.scale(scale,scale);
   c.rotate(-.43*flight);
@@ -54,7 +77,16 @@ function ice(c:C,g:Shop,p:Pics){
   if(eat>0){
     for(let i=0;i<8;i++){
       const a=i*Math.PI/4, r=55+80*eat;
-      star(c,270+r*Math.cos(a),335+r*Math.sin(a)-hop,7);
+      star(c,mouthX+r*Math.cos(a),mouthY+r*Math.sin(a),7);
+    }
+    for(let i=0;i<3;i++){
+      const u=clamp((g.age-1.38-i*.17)/.84);
+      if(!u||u===1)continue;
+      c.save();c.translate(x+147+i*18+10*Math.sin(6*u),y-62-121*u);
+      const size=Math.sin(Math.PI*u)*(.75+i*.14);
+      c.scale(size,size);c.rotate(.19);
+      const heart=new Path2D('M0 16 C-38 -8 -10 -27 0 -12 C10 -27 38 -8 0 16Z');
+      c.lineWidth=4;c.strokeStyle='#fff4c6';c.stroke(heart);c.fillStyle='#ed4671';c.fill(heart);c.restore();
     }
   }
 }

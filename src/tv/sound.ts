@@ -37,6 +37,19 @@ class ForestAudio {
   private pendingJump = -Infinity;
   private muted = false;
   private brook?: GainNode;
+  private music?: GainNode;
+  private onMap=false;
+  menu(on:boolean) {
+    if(this.onMap===on)return;
+    this.onMap=on;
+    this.fadeMenu();
+  }
+  private fadeMenu(){
+    if(!this.ctx||!this.music)return;
+    const gain=this.music.gain, now=this.ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(this.onMap ? .31 : 0,now,this.onMap ? .38 : .075);
+  }
   private nearWater = false;
   private started = 0;
   private speaking = 0;
@@ -205,7 +218,18 @@ class ForestAudio {
       button.textContent = this.muted ? 'Unmute' : 'Mute';
       adjust();
     });
-    if(location.pathname==='/tv'){
+    // One looping source across all menus. Master mute and visibility apply to it too.
+    void fetch('/woods/menu.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buffer=>{
+      const theme=ctx.createBufferSource();
+      theme.buffer=buffer;
+      theme.loop=true;
+      this.music=ctx.createGain();
+      this.music.gain.value=0;
+      theme.connect(this.music).connect(master);
+      theme.start();
+      this.fadeMenu();
+    }).catch(()=>console.warn('Menu theme unavailable'));
+    if(location.pathname==='/tv'||location.pathname==='/tutu'){
       void fetch('/voices').then(r=>r.json()).then((indices:number[])=>{
         for(const i of indices){
           void fetch('/voices/'+i+'.wav').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))

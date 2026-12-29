@@ -29,21 +29,13 @@ function ice(c:C,g:Shop,p:Pics){
   }
   const live=g.guest===0 && pink.complete && pink.naturalWidth===3712;
   const serving=g.phase==='serve';
-  // The cut edge of each 450px portrait stays below the marble, even at peak lift.
-  const beat=g.time*(2.5+.23*g.guest);
-  const eager=g.stack.length/5;
-  const taste=serving?clamp((g.age-.65)*2)*clamp((1.68-g.age)*4):0;
-  const happy=serving?clamp((g.age-1.42)*5):0;
-  const hop=happy*Math.abs(Math.sin((g.age-1.42)*8))*24;
-  const pop=g.drop>0?Math.sin(Math.PI*g.drop/.27):0;
-  const tilt=g.phase==='retry'?-.12*Math.sin(Math.PI*g.age/.78):
-    .028*Math.sin(beat)+.035*eager+.068*taste;
-  const x=223+16*eager+19*taste+4*Math.sin(beat*.72);
-  const y=359+94*(1-clamp(g.age*3.1))**2*Number(g.phase==='pick'&&!g.stack.length)
-    -hop-7*pop-4*Math.sin(beat)-8*eager;
+  // Keep the portrait anchored. The filmed performance supplies all its movement.
+  const x=230,y=355;
   c.save();
+  c.beginPath();
+  c.rect(0,0,1280,508);
+  c.clip();
   c.translate(x,y);
-  c.rotate(tilt);
   if(live){
     // Leave a quiet beat between looks. Return to the neutral pose for the bite.
     const frame=Math.min(47,Math.floor(g.time*12)%68);
@@ -53,15 +45,15 @@ function ice(c:C,g:Shop,p:Pics){
     if(neutral>0){c.globalAlpha=neutral;draw(0);}
   }else c.drawImage(p[23]!,450*g.guest,0,450,450,-219,-219,438,438);
   c.restore();
-  c.drawImage(p[21]!,0,567,1440,243,0,504,1280,216);
+  c.drawImage(p[21]!,0,571.5,1440,238.5,0,508,1280,212);
   c.save();
-  c.translate(x,506);
+  c.translate(x,510);
   c.scale(1,.08);
   const shade=c.createRadialGradient(0,0,0,0,0,164);
   shade.addColorStop(0,'#742b3666');shade.addColorStop(1,'#742b3600');
   c.fillStyle=shade;c.fillRect(-165,-165,330,330);
   c.restore();
-  const mouthX=x+[16,9,-7][g.guest]!-54*tilt;
+  const mouthX=x+[16,9,-7][g.guest]!;
   const mouthY=y+54;
   // A thought bubble and the finished cone read in the same bottom-to-top order.
   for(const [a,b,r] of [[359,202,9],[389,177,14],[424,144,20]] as const)disc(c,a,b,r,'#fff8df');

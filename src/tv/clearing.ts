@@ -197,6 +197,10 @@ export function clearing(c: C, p: Paths, pics: Pics, paw: Paw) {
   if (p.finished) {
     c.fillStyle = '#06282a70';
     c.fillRect(0, 0, 1280, 720);
+    c.save();
+    c.translate(185,566);
+    tutu(c,pics,t,318,'curtsy',t);
+    c.restore();
     star(c, 640, 127, 73 + 4 * sin(4 * t));
     for (const d of [-1, 1]) {
       const x = 640 + d * 157,

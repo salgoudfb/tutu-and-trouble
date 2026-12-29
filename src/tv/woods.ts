@@ -1,3 +1,4 @@
+import {prepareGesture} from './tutu.ts';
 import { Shop } from './shop.ts';
 import { counter } from './counter.ts';
 import { Lesson } from './lessons.ts';
@@ -131,6 +132,8 @@ export class Woods {
     if (p.location === 'map' || replay) {
       const stop = replay ? p.selectedStop : p.choose(dt, dir, press);
       if (!stop) return;
+      prepareGesture('curtsy');
+      if(stop==='door'||stop==='cake'||stop==='spell')prepareGesture('celebrate');
       sound.water(stop === 'apples');
       if(stop==='cake'){
         w.cake = new Cake(this.previousOrder);

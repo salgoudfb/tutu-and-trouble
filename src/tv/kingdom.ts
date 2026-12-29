@@ -37,7 +37,7 @@ export function islands(c: C, p: Paths, pics: Pics, paw: Paw) {
   c.save();
   c.translate(x, 407 - 52 * sin(PI * p.crossing));
   c.scale(running ? (p.island ? 1 : -1) : p.island ? -1 : 1, 1);
-  tutu(c, pics, p.time, 226, running ? 'run' : 'idle');
+  tutu(c, pics, p.time, 226, running ? 'run' : 'wave', p.time % 14);
   c.restore();
   for (let i = 0; i < 2; i++) {
     const lit = p.island === i,
@@ -180,7 +180,7 @@ export function bakery(c: C, g: Cake, p: Pics, paw: Paw, voice: number) {
     if (last) {
       c.save();
       c.translate(361, 666);
-      tutu(c, p, t, 253, 'jump', g.elapsed - 0.81);
+      tutu(c, p, t, 253, 'celebrate', g.elapsed - 0.81);
       c.restore();
     }
     for (let i = 0; i < g.round + 1; i++) star(c, 795 + (i - g.round / 2) * 98, 592 + sin(t * 5 + i) * 6, 39);

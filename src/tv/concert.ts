@@ -36,7 +36,7 @@ export function showLesson(c:C,g:Lesson,p:HTMLImageElement[]){
     const sx=retry?Math.sin(34*t)*9:0;
     button(c,640+sx,217,720,113,happy?'#196b57':retry?'#7b4151':'#102f47');
     title(c,g.typed||'♪',640+sx,242,73);
-    c.save();c.translate(143,565);tutu(c,p,t,255,happy?'jump':'idle',2.2-g.wait);c.restore();
+    c.save();c.translate(143,565);tutu(c,p,t,255,happy?'celebrate':'idle',2.2-g.wait);c.restore();
     keyboard((s,x,y,w)=>{
       const action=s.length>1;
       button(c,x,y,w,74,s==='check'?'#157763':action?'#754677':'#fff0c9');

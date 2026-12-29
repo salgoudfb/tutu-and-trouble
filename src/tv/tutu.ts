@@ -22,12 +22,38 @@ export function jumpPose(seconds: number) {
   return { frame, lift: 4 * f * (1 - f), progress: f };
 }
 
+type Gesture='wave'|'curtsy'|'celebrate';
+const sheets=new Map<Gesture,HTMLImageElement>();
+export function prepareGesture(name:Gesture){
+  if(!sheets.has(name)){
+    const sheet=new Image();
+    sheet.src='/woods/tutu-'+name+'.webp';
+    sheets.set(name,sheet);
+  }
+  return sheets.get(name)!;
+}
+
+// The shoes on the three 8x6 sheets have slightly different baselines.
+// Use one registration per clip to retain the height of both ballet hops.
+function gesture(c:CanvasRenderingContext2D,name:Gesture,age:number){
+  const sheet=prepareGesture(name);
+  if(!sheet.complete||sheet.naturalWidth!==2560||age<0)return false;
+  const frame=Math.floor(age*(name==='celebrate'?22:name==='curtsy'?16:12));
+  if(frame>=48)return false;
+  const floor=name==='curtsy'?424:name==='wave'?425:426;
+  const lift=name==='celebrate'?Math.max(0,1-Math.min(Math.abs(frame-13.5),Math.abs(frame-22.5))/3.5):0;
+  c.fillStyle='rgba(48,18,12,'+(.39-.20*lift)+')';
+  c.beginPath();c.ellipse(0,0,65-15*lift,12-4*lift,0,0,Math.PI*2);c.fill();
+  c.drawImage(sheet,320*(frame%8),320*Math.floor(frame/8),320,320,-168,-floor*336/464,336,336);
+  return true;
+}
+
 export function tutu(
   c: CanvasRenderingContext2D,
   pics: HTMLImageElement[],
   time: number,
   size: number,
-  action: 'idle' | 'run' | 'jump',
+  action: 'idle' | 'run' | 'jump' | Gesture,
   age = 0,
   travel = 0,
 ) {
@@ -36,6 +62,10 @@ export function tutu(
   const distance = travel * progress;
   c.save();
   c.scale(size / 280, size / 280);
+  if((action==='wave'||action==='curtsy'||action==='celebrate')&&gesture(c,action,age)){
+    c.restore();
+    return;
+  }
   c.fillStyle = 'rgba(48,18,12,' + 0.39 * (1 - 0.66 * lift) * (1 - distance) + ')';
   c.beginPath();
   c.ellipse(0, 0, 65 - 24 * lift, 12 - 5 * lift, 0, 0, 7);

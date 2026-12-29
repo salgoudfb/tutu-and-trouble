@@ -27,7 +27,8 @@ test('five ice orders: an incorrect scoop leaves the valid prefix and no hint',(
     g.key('check',quiet);
     assert.equal(g.phase,'serve');
     assert.ok(isPanel(g.panel));
-    assert.equal(g.tick(3,quiet),n===4);
+    assert.equal(g.tick(3,quiet),false);
+    assert.equal(g.tick(1.4,quiet),n===4);
   }
  }
 });

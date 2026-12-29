@@ -105,9 +105,10 @@ export class Shop {
       }
       this.phase='pick';
     }
-    if(this.phase==='serve'&&this.age>2.65){
+    if(this.phase==='serve'&&this.age>(this.kind==='ice'?4.3:2.65)){
       if(this.round===4)return true;
       this.round++;
+      this.time=0;
       this.guest=(this.guest+1)%3;
       this.deal(this.kind==='ice'?this.order[0]!:this.goal);
       say(this.script);

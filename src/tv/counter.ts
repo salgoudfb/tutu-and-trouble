@@ -20,14 +20,20 @@ export function counterHit(g:Shop,x:number,y:number){
   const i=Math.round((x-640)/step+mid);
   return Math.abs(y-617)<75&&Math.abs(x-(640+(i-mid)*step))<step*.46?controls(g)[i]??'':'';
 }
-// Load only at the parlour. Keep the original customer while decoding or offline.
-let pink: HTMLImageElement | undefined;
+// Keep only the current customer's pair of sheets resident on the TV.
+function portrait(name:string){
+  const sheet=new Image();
+  sheet.src='/woods/'+name+'.webp';
+  return sheet;
+}
+const names=['pink','mint','violet'] as const;
+let pair:{guest:number,waiting:HTMLImageElement,yum:HTMLImageElement}|undefined;
 function ice(c:C,g:Shop,p:Pics){
-  if(!pink){
-    pink=new Image();
-    pink.src='/woods/pink.webp';
+  if(pair?.guest!==g.guest){
+    const name=names[g.guest]!;
+    pair={guest:g.guest,waiting:portrait(name==='pink'?name:name+'-waiting'),yum:portrait(name+'-yum')};
   }
-  const live=g.guest===0 && pink.complete && pink.naturalWidth===3712;
+  const {waiting,yum}=pair;
   const serving=g.phase==='serve';
   // Keep the portrait anchored. The filmed performance supplies all its movement.
   const x=230,y=355;
@@ -36,13 +42,20 @@ function ice(c:C,g:Shop,p:Pics){
   c.rect(0,0,1280,508);
   c.clip();
   c.translate(x,y);
-  if(live){
-    // Leave a quiet beat between looks. Return to the neutral pose for the bite.
-    const frame=Math.min(47,Math.floor(g.time*12)%68);
-    const neutral=serving ? clamp(g.age*3) : frame>=47 ? clamp((g.time*12%68-47)/3) : 0;
-    const draw=(n:number)=>c.drawImage(pink!,464*(n%8),464*Math.floor(n/8),464,464,-219,-219,438,438);
-    if(neutral<1)draw(frame);
-    if(neutral>0){c.globalAlpha=neutral;draw(0);}
+  function draw(sheet:HTMLImageElement,n:number){
+    const size=sheet.naturalWidth/8;
+    c.drawImage(sheet,size*(n%8),size*Math.floor(n/8),size,size,-219,-219,438,438);
+  }
+  // Lead into each filmed bite just before the cone reaches the mouth.
+  const bite=g.guest===1?.93:g.guest===2?1.06:.99;
+  if(serving&&g.age>=bite&&yum.complete&&yum.naturalWidth){
+    draw(yum,Math.min(47,Math.floor((g.age-bite)*15)));
+  }else if(waiting.complete&&waiting.naturalWidth){
+    const clock=((g.time-(serving?g.age:0))*12)%68;
+    const frame=Math.min(47,Math.floor(clock));
+    const neutral=Math.max(serving?clamp(g.age*4):0,clamp((clock-47)/3));
+    if(neutral<1)draw(waiting,frame);
+    if(neutral>0){c.globalAlpha=neutral;draw(waiting,0);}
   }else c.drawImage(p[23]!,450*g.guest,0,450,450,-219,-219,438,438);
   c.restore();
   c.drawImage(p[21]!,0,571.5,1440,238.5,0,508,1280,212);
@@ -80,8 +93,8 @@ function ice(c:C,g:Shop,p:Pics){
     sweet(c,p,v===3?4:v,0,-115-(tall?61:82)*i-(i===4?12:48)*fall*fall,v===3?88:tall?132:157);
   });
   c.restore();
-  if(eat>0){
-    for(let i=0;i<8;i++){
+  if(eat>0&&g.age<2.8){
+    if(eat<1)for(let i=0;i<8;i++){
       const a=i*Math.PI/4, r=55+80*eat;
       star(c,mouthX+r*Math.cos(a),mouthY+r*Math.sin(a),7);
     }
@@ -160,6 +173,6 @@ export function counter(c:C,g:Shop,p:Pics){
       c.restore();
     }
   });
-  if(g.phase==='serve')for(let i=0;i<28;i++)star(c,33+i*45,720-(g.age*363+i*97)%720,6+i%6);
+  if(g.phase==='serve'&&(!cold||g.age<2.65))for(let i=0;i<28;i++)star(c,33+i*45,720-(g.age*363+i*97)%720,6+i%6);
   c.restore();
 }
